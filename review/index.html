@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family review · Fieldguide</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfbf9;--ink:#0c0c0c;--mute:#6f6f6b;--line:#e3e2dc;--blk:#c4231b;--rev:#9a6a00}
+*{box-sizing:border-box}
+body{margin:0;background:#1e1e1e;color:var(--ink);font:15px/1.5 'Inter Tight',system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:40px 18px 80px}
+.head{color:#f4f4f1;margin-bottom:22px}
+.head h1{font:600 38px/1 'Inter Tight';letter-spacing:-.03em;margin:6px 0}
+.lbl{font-size:11px;color:#9a9a96}
+.card{background:var(--paper);border-radius:14px;padding:18px;margin-bottom:12px}
+.btn{border:0;background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 16px;font:600 14px 'Inter Tight';cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row b{font-weight:600}.row .a{color:#33322f}
+.flag{border-left:3px solid var(--rev);background:#fbf0d4;padding:10px 12px;border-radius:10px;margin:8px 0}
+.flag.block{border-color:var(--blk);background:#fbe3e1}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px}
+.c{font-size:13px;color:var(--mute);margin-top:4px}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><span class="lbl">(Fieldguide · family review)</span><h1>Check their answers</h1><p class="lbl">Protected fields (passport and ID numbers, contact details, birth date) are hidden from you on purpose. Only the applicant can submit.</p></div>
+  <div id="app" class="card"><p>Loading…</p></div>
+</div>
+<script type="module" src="./review.js"></script>
+</body>
+</html>

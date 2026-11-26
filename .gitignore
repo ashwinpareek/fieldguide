@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ext/
+.DS_Store
+.demo-test.mjs
+.shots.mjs
+.shot2.mjs
+.ext-test.mjs
+.vercel

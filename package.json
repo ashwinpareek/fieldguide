@@ -1,0 +1,22 @@
+{
+  "name": "fieldguide",
+  "version": "1.0.0",
+  "description": "A safety check for high-stakes forms. Hybrid AI with Firebase AI Logic.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:ext": "./build-ext.sh",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0",
+    "vite": "^8.4.0"
+  },
+  "type": "module",
+  "private": true
+}

@@ -1,0 +1,67 @@
+// Family review: share a MASKED snapshot with one trusted person.
+// Protected fields (IDs, numbers, contact, birth date) are replaced before upload and the
+// snapshot passes the same firewall as AI requests. The reviewer can comment; only the owner submits.
+import { auth, db } from './firebase.js';
+import { isSensitiveLabel, assertClean, scrubText } from './pii.js';
+import { record, ROUTE } from './ledger.js';
+
+export function snapshot({ fields, contradictions, declaration, site }) {
+  return {
+    site: site?.name || location.hostname,
+    fields: fields.filter((f) => f.type !== 'checkbox').map((f) => ({
+      key: f.key,
+      label: scrubText(f.label).text,
+      section: f.section || '',
+      answer: !f.value ? '' : isSensitiveLabel(f.label) ? '🔒 protected' : scrubText(String(f.value)).text,
+      required: !!f.required,
+    })),
+    flags: contradictions.map((c) => ({ title: c.title, detail: scrubText(c.detail).text, severity: c.severity, fields: c.fields })),
+    declaration: declaration || null,
+  };
+}
+
+export async function shareForReview(snap, reviewerEmail, rawValues) {
+  const check = assertClean(snap, rawValues);
+  if (!check.clean) {
+    record({ task: 'Share for family review', route: ROUTE.BLOCKED, reason: 'Firewall found sensitive values in the snapshot; nothing uploaded', sensitiveDetected: check.found.length });
+    throw new Error('Blocked: the snapshot still contained sensitive values.');
+  }
+  const a = await auth(); const f = await db();
+  if (!a || !f) throw new Error('Family review needs Firebase to be configured.');
+  const { signInAnonymously } = a.authMod;
+  if (!a.auth.currentUser) await signInAnonymously(a.auth);
+  const { collection, addDoc, serverTimestamp } = f.fsMod;
+  const ref = await addDoc(collection(f.db, 'reviews'), {
+    ...snap, ownerUid: a.auth.currentUser.uid, reviewerEmail: reviewerEmail.trim().toLowerCase(), createdAt: serverTimestamp(), status: 'open',
+  });
+  record({ task: 'Share for family review', route: ROUTE.SHARED, reason: `Masked copy shared with ${reviewerEmail}`, bytesSent: check.bytes, sensitiveSent: 0, payload: `${snap.fields.length} answers (protected fields hidden), ${snap.flags.length} flags` });
+  return ref.id;
+}
+
+export async function watchComments(reviewId, onChange) {
+  const f = await db(); if (!f) return () => {};
+  const { collection, query, orderBy, onSnapshot } = f.fsMod;
+  return onSnapshot(query(collection(f.db, 'reviews', reviewId, 'comments'), orderBy('at')), (s) => onChange(s.docs.map((d) => ({ id: d.id, ...d.data() }))));
+}
+
+// Reviewer side
+export async function reviewerSignIn() {
+  const a = await auth(); if (!a) throw new Error('Firebase not configured');
+  const { GoogleAuthProvider, signInWithPopup } = a.authMod;
+  if (!a.auth.currentUser || a.auth.currentUser.isAnonymous) await signInWithPopup(a.auth, new GoogleAuthProvider());
+  return a.auth.currentUser;
+}
+
+export async function loadReview(id) {
+  const f = await db();
+  const { doc, getDoc } = f.fsMod;
+  const s = await getDoc(doc(f.db, 'reviews', id));
+  if (!s.exists()) throw new Error('Review not found or not shared with you.');
+  return s.data();
+}
+
+export async function addComment(id, fieldKey, text) {
+  const a = await auth(); const f = await db();
+  const { collection, addDoc, serverTimestamp } = f.fsMod;
+  await addDoc(collection(f.db, 'reviews', id, 'comments'), { fieldKey: fieldKey || null, text: text.slice(0, 1000), by: a.auth.currentUser.email || 'reviewer', uid: a.auth.currentUser.uid, at: serverTimestamp() });
+}

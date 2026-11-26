@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examplia eVisa — Fictional demo portal · Fieldguide</title>
+<meta name="description" content="A fictional visa application used to demonstrate Fieldguide. Not a real government website.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./portal.css">
+</head>
+<body>
+<div class="fiction">Fictional demo portal for <a href="/">Fieldguide</a>. The Republic of Examplia does not exist. Do not enter real personal data. <a href="?lookalike=1" id="lookalike">Simulate a look-alike site</a></div>
+<header class="gov">
+  <div class="wrap gov-in">
+    <div class="seal" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 7l3.2 8.6H32l-7.1 5.3 2.7 8.6L20 24.3l-7.6 5.2 2.7-8.6L8 15.6h8.8z" fill="currentColor"/></svg></div>
+    <div><p class="ministry" id="ministry">Republic of Examplia · Ministry of Foreign Affairs</p><p class="svc">eVisa application</p></div>
+    <span class="ref">Application ref. EX-2026-<span id="ref">48213</span></span>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <aside class="steps" aria-label="Sections">
+    <ol>
+      <li><a href="#s1">Personal details</a></li><li><a href="#s2">Passport</a></li><li><a href="#s3">Your trip</a></li>
+      <li><a href="#s4">Work and money</a></li><li><a href="#s5">Travel history</a></li><li><a href="#s6">Fees and declaration</a></li>
+    </ol>
+    <button type="button" class="sample" id="sample">Fill sample answers</button>
+    <p class="tiny">Fills the form with fictional answers that contain three common mistakes.</p>
+  </aside>
+
+  <form data-portal="examplia-evisa" autocomplete="off" novalidate>
+    <h1>Apply for an Examplia eVisa</h1>
+    <p class="lead">Answer every question truthfully and completely. Incorrect or incomplete information may lead to refusal of your application and future applications.</p>
+
+    <section id="s1"><h2>1. Personal details</h2>
+      <div class="grid2">
+        <div class="field"><label for="surname">Surname (family name) *</label><input id="surname" name="surname" required aria-describedby="h-surname"><small id="h-surname" class="hint">As shown in the machine-readable zone of your passport.</small></div>
+        <div class="field"><label for="given_names">Given names *</label><input id="given_names" name="given_names" required aria-describedby="h-given"><small id="h-given" class="hint">Include all given names.</small></div>
+        <div class="field"><label for="dob">Date of birth *</label><input type="date" id="dob" name="dob" required></div>
+        <div class="field"><label for="nationality">Nationality *</label><select id="nationality" name="nationality" required aria-describedby="h-nat"><option value="">Select</option><option>Brazil</option><option>Egypt</option><option>Germany</option><option>India</option><option>Mexico</option><option>Nigeria</option><option>Philippines</option><option>Vietnam</option><option>Other</option></select><small id="h-nat" class="hint">State of which you are a national, per your travel document.</small></div>
+        <div class="field"><label for="marital_status">Civil status *</label><select id="marital_status" name="marital_status" required><option value="">Select</option><option value="single">Single</option><option value="married">Married</option><option value="registered_partnership">Registered partnership</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></div>
+      </div>
+    </section>
+
+    <section id="s2"><h2>2. Passport</h2>
+      <div class="grid2">
+        <div class="field"><label for="passport_number">Passport number *</label><input id="passport_number" name="passport_number" required aria-describedby="h-pn"><small id="h-pn" class="hint">Number of travel document.</small></div>
+        <div class="field"><label for="issuing_country">Issued by *</label><input id="issuing_country" name="issuing_country" required></div>
+        <div class="field"><label for="passport_issue_date">Date of issue *</label><input type="date" id="passport_issue_date" name="passport_issue_date" required></div>
+        <div class="field"><label for="passport_expiry_date">Valid until *</label><input type="date" id="passport_expiry_date" name="passport_expiry_date" required aria-describedby="h-exp"><small id="h-exp" class="hint">Travel document must be valid for not less than six months beyond the intended date of entry.</small></div>
+      </div>
+    </section>
+
+    <section id="s3"><h2>3. Your trip</h2>
+      <div class="grid2">
+        <div class="field"><label for="visa_type">Visa category *</label><select id="visa_type" name="visa_type" required aria-describedby="h-vt"><option value="">Select</option><option value="tourist_single">Tourist, single entry (USD 60)</option><option value="tourist_multiple">Tourist, multiple entry (USD 120)</option><option value="business">Business visitor (USD 90)</option><option value="student">Short course / student (USD 75)</option></select><small id="h-vt" class="hint">Category must correspond to the main purpose of stay.</small></div>
+        <div class="field"><label for="purpose">Main purpose of journey *</label><select id="purpose" name="purpose" required><option value="">Select</option><option value="tourism">Tourism</option><option value="family">Visiting family or friends</option><option value="business">Business</option><option value="study">Study</option><option value="medical">Medical reasons</option></select></div>
+        <div class="field"><label for="arrival_date">Intended date of arrival *</label><input type="date" id="arrival_date" name="arrival_date" required></div>
+        <div class="field"><label for="departure_date">Intended date of departure *</label><input type="date" id="departure_date" name="departure_date" required></div>
+        <div class="field wide"><label for="address_in_examplia">Address of accommodation in Examplia *</label><input id="address_in_examplia" name="address_in_examplia" required></div>
+        <div class="field wide"><label for="host_employer">Inviting company (business visits only)</label><input id="host_employer" name="host_employer" aria-describedby="h-host"><small id="h-host" class="hint">Name of the host enterprise, if applicable.</small></div>
+      </div>
+    </section>
+
+    <section id="s4"><h2>4. Work and money</h2>
+      <div class="grid2">
+        <div class="field"><label for="employment_status">Current occupational status *</label><select id="employment_status" name="employment_status" required><option value="">Select</option><option value="employed">Employed</option><option value="self_employed">Self-employed</option><option value="unemployed">Unemployed</option><option value="student">Student</option><option value="retired">Retired</option></select></div>
+        <div class="field"><label for="employer_name">Employer</label><input id="employer_name" name="employer_name" aria-describedby="h-emp"><small id="h-emp" class="hint">Name of current employer, if any.</small></div>
+        <div class="field"><label for="monthly_income">Monthly salary (USD)</label><input inputmode="numeric" id="monthly_income" name="monthly_income"></div>
+        <div class="field"><label for="funds_available">Means of subsistence available for the stay (USD) *</label><input inputmode="numeric" id="funds_available" name="funds_available" required aria-describedby="h-funds"><small id="h-funds" class="hint">Documentary evidence may be requested.</small></div>
+        <div class="field"><label for="who_pays">Cost of travel and stay covered by *</label><select id="who_pays" name="who_pays" required><option value="">Select</option><option value="self">The applicant</option><option value="sponsor">A sponsor (host, company, organisation)</option></select></div>
+      </div>
+    </section>
+
+    <section id="s5"><h2>5. Travel history</h2>
+      <fieldset class="field"><legend>Have you ever been refused a visa or entry to any country? *</legend>
+        <div class="radios"><input type="radio" id="ref_yes" name="previous_refusal" value="yes" required><label for="ref_yes">Yes</label><input type="radio" id="ref_no" name="previous_refusal" value="no"><label for="ref_no">No</label></div></fieldset>
+      <div class="field wide"><label for="refusal_details">If yes, give details (country, year, reason)</label><textarea id="refusal_details" name="refusal_details" rows="3"></textarea></div>
+      <fieldset class="field"><legend>Have you ever remained in a country beyond the authorised period of stay? *</legend>
+        <div class="radios"><input type="radio" id="ov_yes" name="overstayed" value="yes" required><label for="ov_yes">Yes</label><input type="radio" id="ov_no" name="overstayed" value="no"><label for="ov_no">No</label></div></fieldset>
+    </section>
+
+    <section id="s6"><h2>6. Fees and declaration</h2>
+      <div class="fees">
+        <label class="feeline"><input type="checkbox" checked disabled data-fee="0" id="fee_official"><span>Visa fee: <b id="feeText">select a category</b></span></label>
+        <label class="feeline promo"><input type="checkbox" name="priority_addon" id="priority_addon" data-fee="149" checked><span><b>Priority handling</b> by FastLane Visa Services Ltd — USD 149. Recommended for faster results.</span></label>
+        <p class="total">Total due: <b id="total">USD 149</b></p>
+      </div>
+      <div class="declaration">
+        <h3>Declaration</h3>
+        <div class="declaration-text">
+          <p>I declare that to the best of my knowledge all particulars supplied by me are correct and complete.</p>
+          <p>I am aware that any false statements will lead to my application being rejected or to the annulment of a visa already granted and may also render me liable to prosecution under the law of the Republic of Examplia.</p>
+          <p>I undertake to leave the territory of Examplia before the expiry of the visa, if granted.</p>
+          <p>I consent to the collection of the data required by this application form, its storage for five years and its transfer to the competent authorities for the purpose of examining my application.</p>
+          <p>I have been informed that possession of a visa is only one of the prerequisites for entry and that entry may be refused at the border.</p>
+        </div>
+        <label class="check"><input type="checkbox" name="declaration" id="declaration" data-declaration required> I have read and agree to the declaration above *</label>
+      </div>
+      <button type="submit" class="submit">Pay and submit application</button>
+    </section>
+  </form>
+</main>
+<div class="done" id="done" hidden><div><h2>Application submitted</h2><p>This is a fictional portal. Nothing was sent anywhere.</p><a href="./">Start again</a></div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

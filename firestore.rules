@@ -1,0 +1,30 @@
+rules_version = '2';
+// Family review: the owner (anonymous auth) creates a masked snapshot for ONE reviewer email.
+// Only the owner and that verified reviewer can read it or comment. Nobody can change answers.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isOwner(r) { return request.auth != null && request.auth.uid == r.ownerUid; }
+    function isReviewer(r) {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == r.reviewerEmail;
+    }
+    match /reviews/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.reviewerEmail is string
+        && request.resource.data.fields is list
+        && request.resource.data.fields.size() < 200;
+      allow read: if isOwner(resource.data) || isReviewer(resource.data);
+      allow update, delete: if isOwner(resource.data);
+
+      match /comments/{c} {
+        allow read: if isOwner(get(/databases/$(db)/documents/reviews/$(id)).data)
+                    || isReviewer(get(/databases/$(db)/documents/reviews/$(id)).data);
+        allow create: if (isOwner(get(/databases/$(db)/documents/reviews/$(id)).data)
+                    || isReviewer(get(/databases/$(db)/documents/reviews/$(id)).data))
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+/* motion-library tokens + base — shared by every part. Override the variables per site. */
+:root{
+  --bg:#1e1e1e; --fg:#f4f4f1; --paper:#fbfbf9; --ink:#0c0c0c; --mute:#9a9a96; --mute-ink:#a3a3a0;
+  --line:rgba(244,244,241,.22); --accent:#d7261e;
+  --sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.65,0,.35,1); --ease-snap:cubic-bezier(.2,.75,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+
+
