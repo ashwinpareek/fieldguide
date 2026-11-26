@@ -5,7 +5,7 @@ Fieldguide explains each question of a high-stakes form (visa, tax, insurance, b
 
 Built for Google's **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference**: Gemini Nano on-device in Chrome first, cloud Gemini only with masked text.
 
-- Live site and demo: https://fieldguide.vercel.app (demo portal: `/demo/`)
+- Live site and demo: https://fieldguide-weld.vercel.app (demo portal: `/demo/`)
 - Chrome extension: download `fieldguide-extension.zip` from the site, or build it (below)
 - Platform: Web (Chrome) — web app + Chrome extension. iOS (Apple Foundation Models) is planned next.
 

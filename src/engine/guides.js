@@ -10,7 +10,7 @@ export const DEFAULT_GUIDES = {
       name: 'Republic of Examplia · eVisa (fictional demo)',
       vertical: 'visa',
       // Hosts that are allowed to call themselves the official portal.
-      officialHosts: ['evisa.examplia.example', 'localhost', '127.0.0.1', 'fieldguide.vercel.app', '*.vercel.app'],
+      officialHosts: ['evisa.examplia.example', 'localhost', '127.0.0.1', 'fieldguide-weld.vercel.app', '*.vercel.app'],
       match: { selector: 'form[data-portal="examplia-evisa"]' },
       currency: 'USD',
       officialFees: {
