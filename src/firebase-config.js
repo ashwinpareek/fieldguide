@@ -10,8 +10,10 @@ export const firebaseConfig = {
   measurementId: 'G-0GKWT79CE4',
 };
 
-// reCAPTCHA v3 SITE key for App Check (the secret key lives only in the Firebase console).
-export const recaptchaSiteKey = '6Ldj1jMuAAAAAGq18nzUwH0r1nZgLFatQpS2k1x2';
+// App Check provider. 'enterprise' = reCAPTCHA Enterprise (Fraud Defense) score-based key, 'v3' = classic reCAPTCHA v3.
+export const recaptchaProvider = 'enterprise';
+// Public SITE key / key ID. No secret ever goes in this file.
+export const recaptchaSiteKey = '6LdovjMuAAAAAHq2f3ltRiiR2pghsFRKUQrNNRsF';
 
 // Cloud fallback model used by Firebase AI Logic when on-device inference is unavailable.
 export const cloudModel = 'gemini-3.5-flash-lite';

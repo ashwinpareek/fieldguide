@@ -1,5 +1,5 @@
 // Lazy Firebase bootstrap: App, App Check, Auth, Firestore, Remote Config, AI Logic.
-import { firebaseConfig, recaptchaSiteKey } from '../firebase-config.js';
+import { firebaseConfig, recaptchaSiteKey, recaptchaProvider } from '../firebase-config.js';
 
 let ctx = null;
 
@@ -18,7 +18,7 @@ export async function firebase() {
     // Debug tokens (accepted by the hackathon) for local dev and the extension origin, where reCAPTCHA can't run.
     if (['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'chrome-extension:') self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     appCheckMod.initializeAppCheck(app, {
-      provider: new appCheckMod.ReCaptchaV3Provider(recaptchaSiteKey),
+      provider: recaptchaProvider === 'v3' ? new appCheckMod.ReCaptchaV3Provider(recaptchaSiteKey) : new appCheckMod.ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true,
     });
   }

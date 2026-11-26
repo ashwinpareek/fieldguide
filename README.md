@@ -71,7 +71,7 @@ Why this split matters:
 | Product | Job |
 |---|---|
 | **Firebase AI Logic** (`firebase/ai`) | `getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })` with `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD`; structured JSON output (`responseConstraint` on-device); `inferenceSource` read back per response — see `src/engine/ai.js` |
-| **App Check** | reCAPTCHA v3 on the web; debug tokens for localhost and the extension origin |
+| **App Check** | reCAPTCHA Enterprise (Fraud Defense) on the web; debug tokens for localhost and the extension origin |
 | **Remote Config** | Per-site guides (`fieldguide_guides`): official fee schedule, official hosts, passport-validity rule, field notes. New portal or fee change = no release |
 | **Firestore** | Family-review snapshots (masked) and comments; rules in `firestore.rules` allow only the owner and the one verified reviewer email |
 | **Authentication** | Anonymous for the applicant, Google sign-in for the reviewer |
@@ -103,7 +103,7 @@ npm run build          # production build of the site into dist/
 1. Create a Firebase project → **AI Logic → Get started → Gemini Developer API**.
 2. Register a **Web app** and paste its config into `src/firebase-config.js`.
 3. **Authentication**: enable Anonymous and Google. **Firestore**: create a database, deploy `firestore.rules`.
-4. **App Check**: register the web app with a reCAPTCHA v3 key; put the *site* key in `src/firebase-config.js`. For localhost and the extension, register the debug token printed in the console.
+4. **App Check**: register the web app with a score-based reCAPTCHA Enterprise key; put the key ID in `src/firebase-config.js`. For localhost and the extension, register the debug token printed in the console.
 
 Without a config, Fieldguide runs in **local rules mode**: explanations come from the site guide, all checks still work, nothing leaves the device.
 
