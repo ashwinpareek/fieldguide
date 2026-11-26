@@ -87,8 +87,9 @@ export async function run(task) {
     const res = await model.generateContent(task.prompt);
     const text = res.response.text();
     const src = res.response.inferenceSource === 'in_cloud' ? ROUTE.IN_CLOUD : ROUTE.ON_DEVICE;
+    const why = mode === 'prefer_on_device' && src === ROUTE.IN_CLOUD ? 'On-device model not available here: fell back to cloud with masked text' : reason;
     record({
-      task: task.name, route: src, reason, ms: Math.round(performance.now() - t0),
+      task: task.name, route: src, reason: why, ms: Math.round(performance.now() - t0),
       sensitiveDetected: task.sensitiveDetected || 0, sensitiveSent: 0,
       bytesSent: src === ROUTE.IN_CLOUD ? check.bytes : 0,
       payload: src === ROUTE.IN_CLOUD ? task.prompt : undefined,
