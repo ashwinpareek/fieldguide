@@ -76,7 +76,7 @@
   (() => {
     const root = $('.lens'); if (!root) return;
     const pin = $('.pin', root), ring = $('.lens-ring', root), mag = $('.mag', ring), decl = $('.decl', root), phs = $$('.ph', decl);
-    const foot = $('.lf-t', root);
+    const foot = $('.lf-t', root), prog = $('.lens-prog i', root), cnt = $('.lens-count', root);
     const setText = (lang) => phs.forEach((ph) => { const t = lang === 'en' ? ph.dataset.plain : ph.dataset[lang]; ph._pl.innerHTML = `<b>${t}</b>`; ph._pl.dir = lang === 'ar' ? 'rtl' : 'ltr'; });
     phs.forEach((ph) => { const legal = ph.textContent.trim(); ph.innerHTML = `<span class="lg">${legal}</span><span class="pl"></span>`; ph._pl = $('.pl', ph); });
     setText('en');
@@ -104,12 +104,13 @@
         tx = hover.x; ty = hover.y;
         cur = C.reduce((best, c, i) => (Math.abs(c.y - ty) < Math.abs(C[best].y - ty) ? i : best), 0);
       } else {
-        const f = clamp(range(p, .08, .9) * phs.length, 0, phs.length - .001), k = Math.floor(f), fr = smooth(.55, 1, f - k);
+        const f = clamp(range(p, .04, .92) * phs.length, 0, phs.length - .001), k = Math.floor(f), fr = smooth(.55, 1, f - k);
         const a = C[k], b = C[Math.min(k + 1, C.length - 1)]; if (!a) return;
         tx = lerp(a.x, b.x, fr); ty = lerp(a.y, b.y, fr); cur = fr > .5 ? Math.min(k + 1, phs.length - 1) : k;
       }
       lx += (tx - lx) * ML.damp(.18, dt); ly += (ty - ly) * ML.damp(.18, dt);
       ring.style.transform = `translate3d(${lx}px,${ly}px,0)`;
+      prog.style.transform = `scaleX(${clamp(range(p, .04, .92))})`; cnt.textContent = `${Math.min(phs.length, cur + 1)} / ${phs.length}`;
       /* magnifier: the clone of the declaration, scaled 2× around the lens centre */
       const S = 1.6;
       clone.style.transform = `translate3d(${R - (lx - D.x) * S}px,${R - (ly - D.y) * S}px,0) scale(${S})`;
@@ -146,7 +147,7 @@
   (() => {
     const root = $('.privacy'); if (!root || !ML.keyhole) return;
     const pin = $('.pin', root), inner = $('.kh-inner', root), cap = $('.kh-cap .stk', root);
-    const kh = ML.keyhole(pin, inner, { facade: false, wall: '#1e6b55', door: '#1e6b55', trim: '#d8b465', dark: '#0d1620', ink: '#0f3d30', ring: '#7a5a22', start: 42, end: .5 });
+    const kh = ML.keyhole(pin, inner, { facade: false, wall: '#e9e2d2', door: '#e3dbc9', trim: '#f6f1e6', dark: '#16202b', ink: '#16202b', ring: '#16202b', start: 42, end: .5 });
     const deco = $('.door-deco', root);
     const CAPS = ['Your passport number', 'stays behind your own door.', '0 sensitive values sent.'];
     ML.sticker(cap, CAPS[0]); let ci = 0;
