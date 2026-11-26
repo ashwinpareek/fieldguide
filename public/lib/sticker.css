@@ -1,0 +1,18 @@
+/* sticker headline (ML.sticker) — torn black labels, mustard tape, marker strokes */
+.stk{--stk-ink:#0d0c0a;--stk-fg:#efe8d4;--stk-tape:rgba(201,160,40,.82);--stk-mark:rgba(214,170,45,.75);position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0;font:400 clamp(19px,3.3vw,54px)/.93 'Anton','Bebas Neue',Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;color:var(--stk-fg)}
+.stk .ln{position:relative;display:block;padding:.06em .2em .02em;margin-top:-.02em;white-space:nowrap}
+@media (max-width:640px){.stk{font-size:5.4vw}}
+.stk .bg{position:absolute;inset:0;background:var(--stk-ink)}
+.stk .tx{position:relative;z-index:1}
+.stk .mk{position:absolute;z-index:2;top:52%;height:.26em;background:var(--stk-mark);mix-blend-mode:multiply;border-radius:.1em}
+.stk .tp{position:absolute;z-index:3;width:.42em;height:1.25em;background:var(--stk-tape);mix-blend-mode:multiply;clip-path:polygon(0 4%,100% 0,96% 100%,4% 96%)}
+.stk.in .ln{animation:stk-in .7s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
+.stk.in .tp{animation:stk-tp .5s .3s both}
+.stk.out .ln{animation:stk-out .38s cubic-bezier(.6,0,.8,.4) both;animation-delay:calc(var(--i) * 40ms)}
+.stk.out .tp{opacity:0;transition:opacity .2s}
+@keyframes stk-in{from{clip-path:inset(0 100% 0 0);transform:translateY(.15em) rotate(-1.5deg)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes stk-out{to{clip-path:inset(0 0 0 100%);transform:translateY(-.1em) rotate(1deg)}}
+@keyframes stk-tp{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
+/* on dark grounds multiply makes tape vanish — use plain paint instead */
+.stk.rev .tp,.stk.rev .mk,.stk.dark .tp,.stk.dark .mk{mix-blend-mode:normal}
+.stk.rev .mk{background:rgba(201,160,40,.55)}

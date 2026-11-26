@@ -5,165 +5,135 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fieldguide — a safety check for the forms that change your life</title>
 <meta name="description" content="Fieldguide explains high-stakes forms in plain words and your language, keeps your personal data on your device, and catches mistakes before you submit. Hybrid AI with Firebase AI Logic.">
-<meta property="og:title" content="Fieldguide — a safety check for high-stakes forms">
-<meta property="og:description" content="On-device AI first. Cloud only with masked data. Contradiction radar, fee and look-alike checks, plain-language declarations.">
+<meta property="og:title" content="Fieldguide — every question explained, nothing of yours sent">
+<meta property="og:description" content="On-device AI first. Cloud only with masked data. Contradiction checks, unofficial-fee and look-alike-site warnings, plain-language declarations.">
+<meta name="theme-color" content="#f3eee3">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,50;1,9..144,400..600,50&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/lib/tokens.css">
-<link rel="stylesheet" href="/lib/textures.css">
+<link rel="stylesheet" href="/lib/sticker.css">
 <link rel="stylesheet" href="/landing.css">
 <script src="/lib/ml-core.js"></script>
 <script src="/lib/ml-wordmark.js"></script>
+<script src="/lib/ml-sticker.js"></script>
+<script src="/lib/ml-ink.js"></script>
+<script src="/lib/ml-keyhole.js"></script>
 </head>
 <body>
-<!-- Parts from ashwinpareek/motion-library (Figure): crosshair cursor, hero spec stack, twin dial rings, zoom-out blueprint, footer wordmark.
-     New for Fieldguide: route-slot sentence (tiles fly from a tray into the sentence). -->
+<!-- Motion built from ashwinpareek/motion-library modules, combined into new pieces:
+     flutter-to-stack (papers physics → settles into a form stack) · guide-note stickers (ML.sticker) ·
+     plain-language lens · route tiles → sentence slots · keyhole pull-back around a form (ML.keyhole) ·
+     ink-dissolve rubber stamps (ML.inkDissolve) · thick-card cylinder · block wordmark footer (ML.blockWord). -->
 <div class="ml-cursor" aria-hidden="true"><i></i><i></i></div>
 
-<nav class="topnav" aria-label="Main">
-  <a href="#how" class="pill">How it works</a><a href="#features" class="pill">Features</a><a href="/demo/" class="pill solid">Try the demo</a>
-</nav>
+<header class="bar">
+  <a class="logo" href="/" aria-label="Fieldguide home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M0 0h32v20L20 32H0z"/><path d="M8 7h14v4h-9v3h7v4h-7v7H8z" fill="var(--paper)"/></svg>Fieldguide</a>
+  <nav><a href="#lens">Explain</a><a href="#route">Hybrid</a><a href="#privacy">Privacy</a><a href="#checks">Checks</a><a class="go" href="/demo/">Try the demo</a></nav>
+</header>
 
-<!-- 1 · HERO (motion-library: sections/hero-spec-stack) -->
-<section class="p-hero" data-word="FIELDGUIDE">
-  <div class="pin">
-    <div class="bg tx-smoke"></div>
-    <svg class="wm" aria-label="Fieldguide"></svg>
-    <div class="meta">
-      <span class="hl">Fieldguide — a safety check for <a href="/demo/">the forms that change your life</a></span>
-      <span class="hl two">Hybrid AI with Firebase AI Logic<br>on-device first, cloud only when masked</span>
-      <span class="hl r"><a href="/demo/">Try the demo</a></span>
-      <span class="hl r"><a href="https://github.com/ashwinpareek/fieldguide">GitHub</a></span>
-    </div>
-
-    <article class="spec v">
-      <div class="img tx-cloud"><span class="stamp">VISA<br>APPLICATION<br><i>No. 1 of 26</i></span></div>
-      <div class="body">
-        <div class="hd"><span class="n">1</span><span><span class="t-label">(Field)</span><br>Passport number</span></div>
-        <dl>
-          <dt>1.1</dt><dd><b>Explain</b><br><br>Plain words<br>Your language<br>Read aloud</dd>
-          <dt>1.2</dt><dd><b>Protect</b><br><br>Masked by code<br>Never sent<br>0 values out</dd>
-          <dt>1.3</dt><dd><b>Check</b><br><br>Contradictions<br>Unofficial fees<br>Look-alike sites</dd>
-          <dt>1.4</dt><dd><b>Declare</b><br><br>What you promise<br>Before you tick<br>You submit</dd>
-        </dl>
-      </div>
-    </article>
-    <div class="chips"><div class="dotchip"><i></i><i></i><i></i></div><div class="imgchip tx-cloud"></div></div>
-
-    <div class="mini l"><span class="t-label">(Route)</span><b>LOCAL</b><div class="stripes tx-cloud"></div></div>
-    <div class="mini r tx-cloud"><span class="rot"><span class="t-label">(Route)</span> Cloud · masked</span><span class="n">2</span></div>
-
-    <article class="spec h">
-      <div class="img tx-cloud"></div>
-      <div class="mid"><span class="n">2</span><span><span class="t-label">(Language)</span><br>Any of them</span></div>
-      <div class="marq"><div class="track"></div></div>
-    </article>
-
-    <article class="spec h2">
-      <div class="body"><div class="hd"><span class="n">2</span><span><span class="t-label">(Route)</span><br>Hybrid</span></div>
-        <dl><dt>2.1</dt><dd><b>On device</b><br><br>Gemini Nano<br>Apple Foundation<br>Models</dd><dt class="dim">2.2</dt><dd class="dim">In cloud<br><br>Gemini, masked<br>text only</dd></dl></div>
-      <div class="dark tx-ink"><span class="big">2.1<br>On device</span><span class="big">Nothing<br>leaves</span></div>
-    </article>
+<!-- 1 · HERO: flutter-to-stack + highlighter + guide-note sticker + cursor tilt -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">(For visa, tax, insurance and benefit forms)</p>
+    <h1>Every question,<br><mark class="hl y">explained.</mark><br>Nothing of yours,<br><mark class="hl g">sent.</mark></h1>
+    <p class="lede">Fieldguide sits beside high-stakes forms. It explains each question in plain words and your language, keeps your passport and ID numbers on your device, and stops mistakes before you sign.</p>
+    <div class="cta"><a class="btn" href="/demo/">Try it on a fictional visa form</a><a class="btn ghost" href="#route">How the hybrid AI works</a></div>
+    <p class="chips"><span><i class="d g"></i>Gemini Nano on-device</span><span><i class="d b"></i>Cloud only when masked</span><span><i class="d r"></i>Rules decide, AI explains</span></p>
+  </div>
+  <div class="desk" aria-hidden="true">
+    <div class="stack"></div>
+    <h3 class="stk note" data-tape="2">Must stay valid 6 months<br>after you arrive</h3>
+    <span class="route-chip">● On this device · 0 values sent</span>
   </div>
 </section>
 
-<!-- 2 · PROBLEM -->
-<section class="p-why" id="why">
-  <p class="t-label">(Why)</p>
-  <h2 class="line"><span>A visa form doesn't ask hard questions.</span></h2>
-  <h2 class="line"><span>It asks <em>easy-looking</em> ones,</span></h2>
-  <h2 class="line"><span>in a language that isn't yours,</span></h2>
-  <h2 class="line dim"><span>with your future on the line.</span></h2>
-  <div class="why-cards">
-    <div class="wc"><span class="t-label">(Second-language speakers)</span><p>Understand every word and still miss what the question commits them to.</p></div>
-    <div class="wc"><span class="t-label">(Elderly people)</span><p>Hand their passport number to a stranger at a cyber café to get help.</p></div>
-    <div class="wc"><span class="t-label">(Cognitive disabilities, dyslexia)</span><p>Face walls of legal text and a tick box that makes it all binding.</p></div>
-  </div>
-</section>
-
-<!-- 3 · HOW · route-slot sentence -->
-<section class="p-slots" id="how">
+<!-- 2 · PLAIN-LANGUAGE LENS -->
+<section class="lens" id="lens">
   <div class="pin">
-    <p class="t-label head">(How hybrid works in Fieldguide)</p>
-    <p class="sentence">
-      Your <span class="slot" data-i="0"></span> never leaves <span class="slot" data-i="1"></span>.
-      Your <span class="slot" data-i="2"></span> is answered by <span class="slot" data-i="3"></span>.
-      In <span class="slot" data-i="4"></span>, only the <span class="slot" data-i="5"></span> goes to the cloud.
-      A surprise <span class="slot" data-i="6"></span> gets flagged before you pay.
+    <p class="eyebrow">(Explain my declaration)</p>
+    <p class="decl">
+      <span class="ph" data-plain="You promise every answer is true and complete.">I declare that to the best of my knowledge all particulars supplied by me are correct and complete.</span>
+      <span class="ph" data-plain="If anything is false, the visa can be refused, cancelled later, or lead to prosecution.">I am aware that any false statements will lead to my application being rejected or to the annulment of a visa already granted and may also render me liable to prosecution.</span>
+      <span class="ph" data-plain="You promise to leave before the visa ends.">I undertake to leave the territory before the expiry of the visa, if granted.</span>
+      <span class="ph" data-plain="Your data is kept for five years and shared with the authorities.">I consent to the collection of the data required by this form, its storage for five years and its transfer to the competent authorities.</span>
+      <span class="ph" data-plain="A visa still doesn't guarantee entry at the border.">I have been informed that possession of a visa is only one of the prerequisites for entry.</span>
     </p>
-    <div class="tray" aria-hidden="true"></div>
-    <div class="tiles">
-      <span class="tile local">passport number</span><span class="tile local">this device</span><span class="tile">question</span>
-      <span class="tile local">Gemini Nano</span><span class="tile cloud">العربية</span><span class="tile cloud">masked question</span><span class="tile warn">USD 149 add-on</span>
+    <div class="lens-ring" aria-hidden="true"><span>plain words</span></div>
+    <p class="lens-foot"><span class="d g"></span>Rewritten on your device by Gemini Nano. The legal text never needs your data.</p>
+  </div>
+</section>
+
+<!-- 3 · ROUTE: tiles leave a tray and land inside the sentence -->
+<section class="route" id="route">
+  <div class="pin">
+    <p class="eyebrow">(How hybrid inference works in Fieldguide)</p>
+    <p class="sentence">
+      Your <span class="slot"></span> never leaves <span class="slot"></span>.
+      Your <span class="slot"></span> is answered by <span class="slot"></span>.
+      In <span class="slot"></span>, only the <span class="slot"></span> goes to the cloud.
+      A surprise <span class="slot"></span> is flagged before you pay.
+    </p>
+    <div class="tray"><span class="tray-l">(Tray)</span></div>
+    <div class="tiles" aria-hidden="true">
+      <span class="tile g">passport number</span><span class="tile g">this device</span><span class="tile">question</span>
+      <span class="tile g">Gemini Nano</span><span class="tile b">العربية</span><span class="tile b">masked question</span><span class="tile r">USD 149 add-on</span>
     </div>
-    <div class="legend"><span><i class="local"></i>on this device</span><span><i class="cloud"></i>cloud, masked</span><span><i class="warn"></i>flagged by rules</span></div>
+    <div class="legend"><span><i class="d g"></i>on this device</span><span><i class="d b"></i>cloud, masked</span><span><i class="d r"></i>flagged by rules</span></div>
   </div>
 </section>
 
-<!-- 4 · FEATURES as dial rings (motion-library: effects/twin-dial-rings) -->
-<section class="p-rings" aria-label="Seven checks">
+<!-- 4 · PRIVACY: keyhole pull-back around a real form -->
+<section class="privacy" id="privacy">
   <div class="pin">
-    <div class="ring l"><div class="band"></div><div class="labels"></div><div class="core"><i class="hand"></i><i class="ball"></i></div></div>
-    <div class="ring r"><div class="band"></div><div class="labels"></div><div class="core"><i class="hand"></i><i class="ball"></i></div></div>
-    <i class="morph"></i>
+    <div class="kh-inner">
+      <div class="bigform">
+        <div class="bf-head"><span>Republic of Examplia · eVisa</span><span>2. Passport</span></div>
+        <label>Passport number *</label><div class="bf-in lock">A 1 2 3 4 5 6 7 8<em>🔒 protected · stays here</em></div>
+        <label>Valid until *</label><div class="bf-in">2027-03-26</div>
+        <label>Issued by *</label><div class="bf-in">Nigeria</div>
+      </div>
+    </div>
+    <div class="kh-cap"><h2 class="stk dark" data-tape="2">Your passport number</h2></div>
   </div>
 </section>
 
-<section class="p-feat" id="features">
-  <p class="t-label">(What it does)</p>
-  <h2>Seven checks, one rule:<br><span>your data stays yours.</span></h2>
-  <div class="grid">
-    <article class="fc"><span class="n">1</span><span class="t-label">(Explain)</span><h3>Field explainer</h3><p>Click any question. Plain words, why it matters, the common mistake, what to check. Grounded in the form's own instructions.</p><span class="rt local">On device</span></article>
-    <article class="fc"><span class="n">2</span><span class="t-label">(Protect)</span><h3>PII firewall</h3><p>Passport, ID, account and card numbers are found by code (checksums, patterns, labels), not by AI, and never put in a prompt.</p><span class="rt rules">Deterministic</span></article>
-    <article class="fc"><span class="n">3</span><span class="t-label">(Check)</span><h3>Contradiction radar</h3><p>“Unemployed” with a salary. A passport expiring before you can use the visa. A refusal with no details. Caught as you type.</p><span class="rt rules">Rules</span></article>
-    <article class="fc"><span class="n">4</span><span class="t-label">(Submit)</span><h3>Submission check</h3><p>Before you pay: required answers, conflicts, fees against the official schedule, and whether this is the official site at all.</p><span class="rt rules">Rules</span></article>
-    <article class="fc"><span class="n">5</span><span class="t-label">(Declare)</span><h3>Explain my declaration</h3><p>The legal paragraph above the tick box, turned into the plain promises you are making, the serious ones marked.</p><span class="rt local">On device / masked</span></article>
-    <article class="fc"><span class="n">6</span><span class="t-label">(Remember)</span><h3>Personal facts vault</h3><p>Your confirmed answers, AES-encrypted on this device only. Prefills the next form and warns when an answer changes.</p><span class="rt local">On device only</span></article>
-    <article class="fc"><span class="n">7</span><span class="t-label">(Together)</span><h3>Family review</h3><p>Share a masked copy with someone you trust. They comment; protected fields stay hidden; only you can submit.</p><span class="rt cloud">Masked copy</span></article>
-    <article class="fc dark"><span class="n">+</span><span class="t-label">(Voice)</span><h3>Ask out loud</h3><p>Speak your question in your language and hear the answer. Speech is recognised on-device when Chrome supports it.</p><span class="rt local">Hybrid</span></article>
-  </div>
-  <div class="log-demo">
-    <div class="ld-head"><span class="t-label">(What left this device · live log from the demo)</span></div>
-    <ul>
-      <li><b class="r local">● On this device</b> Explain “Valid until” <small>0 bytes sent</small></li>
-      <li><b class="r rules">◆ Local rules</b> Contradiction radar <small>3 found</small></li>
-      <li><b class="r cloud">☁ Cloud · masked</b> Explain “Valid until” in العربية <small>412 bytes · 0 sensitive values</small></li>
-      <li><b class="r block">⛔ Blocked</b> A prompt that contained a raw answer <small>never sent</small></li>
-    </ul>
-  </div>
-</section>
-
-<!-- 5 · ZOOM-OUT (motion-library: transitions/zoom-out-blueprint) -->
-<section class="p-zoom">
+<!-- 5 · CHECKS: ink-dissolve rubber stamps -->
+<section class="checks" id="checks">
   <div class="pin">
-    <svg class="grid" preserveAspectRatio="none" viewBox="0 0 100 100"><g fill="none" stroke="#5b5b58" stroke-width="1" stroke-dasharray="3 4">
-      <rect x=".4" y="22" width="99.2" height="56" vector-effect="non-scaling-stroke"/><line x1="50" y1="22" x2="50" y2="78" vector-effect="non-scaling-stroke"/><line x1=".4" y1="50" x2="99.6" y2="50" vector-effect="non-scaling-stroke"/>
-      <line x1=".4" y1="22" x2="50" y2="78" vector-effect="non-scaling-stroke"/><line x1="50" y1="22" x2=".4" y2="78" vector-effect="non-scaling-stroke"/><line x1="50" y1="22" x2="99.6" y2="78" vector-effect="non-scaling-stroke"/><line x1="99.6" y1="22" x2="50" y2="78" vector-effect="non-scaling-stroke"/></g></svg>
-    <div class="cc"><p class="ty a"></p><p class="ty b"></p><span class="mini">Submit.</span></div>
-    <article class="poster">
-      <div class="top"><h2>THE FORM IS<br><span>ONE PAGE OF</span><br>A BIGGER LIFE<br><span>(0)</span></h2><div class="ix">1 Visa<br><br>1.1 Personal<br>1.2 Passport<br>1.3 Trip<br>1.4 Money<br><br>1.5 History<br>1.6 Declaration</div></div>
-      <div class="bot"><div class="fl stamp-art"><span>EX</span><i></i></div><div class="rt"><h3>READ IT<br><span>IN YOUR WORDS</span><br>(1)</h3><h3>KEEP IT<br><span>ON YOUR DEVICE</span><br>(2)</h3><i class="oc"></i><i class="wc"></i></div></div>
-    </article>
+    <p class="eyebrow">(Contradiction radar · submission check)</p>
+    <h2 class="sec-h">Rules decide.<br><em>Before you pay.</em></h2>
+    <ul class="why-list"><li><b>Answers that disagree</b> are caught as you type, across the whole form.</li><li><b>Fees</b> are compared with the official schedule, so a pre-ticked “priority” extra stands out.</li><li><b>The site itself</b> is checked against the official portal list before you hand over money.</li></ul>
+    <div class="formcard">
+      <div class="fc-row" data-r="0"><div class="pairs"><span>Occupation</span><b>Unemployed</b><span>Monthly salary</span><b>USD 1,450</b></div></div>
+      <div class="fc-row" data-r="1"><div class="pairs"><span>Priority handling</span><b>USD 149 ☑︎</b><span>Official visa fee</span><b>USD 60</b></div></div>
+      <div class="fc-row" data-r="2"><div class="pairs"><span>You are on</span><b>examplia-evisa-online.com</b><span>Official portal</span><b>evisa.examplia</b></div></div>
+      <canvas class="stamps"></canvas>
+    </div>
+    <p class="check-foot">Checked on your device by plain rules, not AI. Fieldguide never submits for you.</p>
   </div>
 </section>
 
-<!-- 6 · CTA -->
-<section class="p-cta" id="try">
-  <p class="t-label">(Try it)</p>
-  <h2>Fill a fictional visa form<br><span>and watch it catch you.</span></h2>
-  <div class="cta-row">
-    <a class="big-btn" href="/demo/">Open the demo portal →</a>
-    <a class="big-btn ghost" href="/fieldguide-extension.zip">Download the Chrome extension</a>
-    <a class="big-btn ghost" href="https://github.com/ashwinpareek/fieldguide">Source on GitHub</a>
+<!-- 6 · FEATURES: thick cards on a cylinder; the front card tilts toward the cursor -->
+<section class="cyl" id="features">
+  <div class="pin">
+    <p class="eyebrow">(Everything it does)</p>
+    <div class="drum"><div class="ring"></div></div>
+    <p class="cyl-hint">Scroll to turn</p>
   </div>
+</section>
+
+<!-- 7 · CTA -->
+<section class="final">
+  <p class="eyebrow">(Try it)</p>
+  <h2 class="sec-h">Fill a fictional visa form<br><em>and watch it catch you.</em></h2>
+  <div class="cta big"><a class="btn" href="/demo/">Open the demo portal →</a><a class="btn ghost" href="/fieldguide-extension.zip">Download the Chrome extension</a><a class="btn ghost" href="https://github.com/ashwinpareek/fieldguide">Source on GitHub</a></div>
   <p class="fine">Best in desktop Chrome with Gemini Nano. Without it, Fieldguide falls back to cloud Gemini with masked text, or to local rules. Fieldguide explains a form's own text; it is not legal, tax or immigration advice. The demo country is fictional.</p>
 </section>
 
-<!-- 7 · FOOTER (motion-library: sections/footer-wordmark) -->
 <footer class="p-foot" data-word="FIELDGUIDE">
   <svg class="wm" aria-label="Fieldguide"></svg>
-  <div class="bar"><span class="hl">©2026 Fieldguide — built for <a href="https://firebasehybridaihackathon.devpost.com/">#BuildHybridAI</a></span><span class="hl two">Firebase AI Logic · Gemini Nano<br>Apple Foundation Models</span><span class="hl r">by <a href="https://github.com/ashwinpareek">Ashwin Pareek</a></span></div>
+  <div class="fbar"><span>©2026 Fieldguide · built for <a href="https://firebasehybridaihackathon.devpost.com/">#BuildHybridAI</a></span><span>Firebase AI Logic · Gemini Nano · App Check · Firestore · Remote Config</span><span>by <a href="https://github.com/ashwinpareek">Ashwin Pareek</a></span></div>
 </footer>
 
 <script src="/landing.js"></script>

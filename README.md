@@ -86,7 +86,7 @@ src/ui/       panel.js + panel.css — the Fieldguide panel (shadow DOM), same c
 demo/         fictional Examplia eVisa portal (with "Fill sample answers" and a look-alike-site mode)
 review/       reviewer page for family review
 extension/    MV3: content script bridge + side panel (engine runs in the extension origin)
-index.html    landing page (motion parts from my motion library: hero spec stack, dial rings, zoom-out, footer)
+index.html    landing page: paper & ink theme; motion built from my motion-library modules (papers, sticker, ink dissolve, keyhole, wordmark)
 ```
 
 ## Run it
@@ -132,7 +132,7 @@ Desktop Chrome with Gemini Nano (built-in AI). Check `chrome://on-device-interna
 
 ## Built during the hackathon
 
-Everything in this repository was written during the #BuildHybridAI submission period (new project). The landing page reuses motion components from my own motion library (`ashwinpareek/motion-library`), re-skinned for Fieldguide.
+Everything in this repository was written during the #BuildHybridAI submission period (new project). The landing page combines modules from my own motion library (`ashwinpareek/motion-library`: scene runtime, stickers, ink dissolve, keyhole, block wordmark) into new Fieldguide-specific pieces.
 
 ## License
 
