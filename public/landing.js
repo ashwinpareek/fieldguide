@@ -34,15 +34,21 @@
         `<div class="lines">${'<u></u>'.repeat(5).replace(/<u><\/u>/g, () => `<u style="width:${55 + rnd() * 45}%"></u>`)}</div>`;
       stack.appendChild(el);
       const top = i === FORMS.length - 1;
-      return { el, delay: i * .16, x0: (rnd() - .25) * 700, y0: -innerHeight - 200 - i * 60, rx0: 50 + rnd() * 50, ry0: (rnd() - .5) * 120, rz0: (rnd() - .5) * 140, ph: rnd() * 6,
-        xt: top ? 0 : (rnd() - .5) * 46, yt: -i * 4, rzt: top ? -1.5 : (rnd() - .5) * 9, zt: i * 3 };
+      el.style.zIndex = i + 1;
+      return { el, delay: i * .34, x0: (i % 2 ? 1 : -1) * (180 + rnd() * 160), y0: -innerHeight * .9 - 120, rx0: 28 + rnd() * 18, ry0: (i % 2 ? -1 : 1) * (14 + rnd() * 12), rz0: (i % 2 ? 1 : -1) * (24 + rnd() * 22), ph: rnd() * 6,
+        xt: top ? 0 : (i % 2 ? 1 : -1) * (8 + rnd() * 16), yt: -i * 5, rzt: top ? -1.5 : (i % 2 ? 1 : -1) * (2 + rnd() * 4) };
     });
-    const T = 1.7; let t0 = null;
+    /* Each sheet glides down on one soft S-curve (like ML.papers' tilt-dependent lift, but deterministic),
+       lands, and the next one arrives on top of it. Sheets are layered by z-index, never intersected in 3D. */
+    const T = 1.6; let t0 = null;
     const place = (s, t) => {
-      const k = clamp((t - s.delay) / T), e = ease.out(k), f = Math.pow(1 - k, 2);
-      const x = lerp(s.x0, s.xt, e) + Math.sin(k * Math.PI * 2.4 + s.ph) * 160 * (1 - e);
-      const y = lerp(s.y0, s.yt, ease.outExpo(k));
-      s.el.style.transform = `translate3d(${x}px,${y}px,${s.zt}px) rotateX(${s.rx0 * f * Math.cos(k * 9)}deg) rotateY(${s.ry0 * f}deg) rotateZ(${lerp(s.rz0, s.rzt, e)}deg)`;
+      const k = clamp((t - s.delay) / T), e = ease.out(k), f = 1 - e;
+      const sway = Math.sin(k * Math.PI * 1.6 + s.ph * .2) * 70 * f;
+      const x = lerp(s.x0, s.xt, e) + sway, y = lerp(s.y0, s.yt, ease.sine(Math.min(1, k * 1.08)));
+      const flip = Math.sin(k * Math.PI) * f;
+      s.el.style.opacity = k > 0 ? 1 : 0;
+      s.el.style.boxShadow = `0 ${2 + 30 * f}px ${10 + 50 * f}px rgba(22,32,43,${.1 + .08 * f})`;
+      s.el.style.transform = `perspective(1600px) translate3d(${x}px,${y}px,0) rotateX(${s.rx0 * flip}deg) rotateY(${s.ry0 * f}deg) rotateZ(${lerp(s.rz0, s.rzt, e)}deg)`;
     };
     const run = (now) => {
       if (t0 == null) t0 = now;
@@ -64,21 +70,51 @@
     });
   })();
 
-  /* ---------- 2 · plain-language lens: legal phrases turn plain as the lens passes ---------- */
+  /* ---------- 2 · plain-language lens: a real 1.6× magnifier that rewrites what it reads ----------
+     Scroll drives it through the declaration; pointing at a sentence takes over. Language chips switch
+     the plain version (en/es on-device, ar via cloud with masked text — mirrors the app's routing). */
   (() => {
     const root = $('.lens'); if (!root) return;
-    const pin = $('.pin', root), ring = $('.lens-ring', root), phs = $$('.ph', root);
-    phs.forEach((ph) => { const legal = ph.textContent.trim(); ph.innerHTML = `<span class="lg">${legal}</span><span class="pl"><b>${ph.dataset.plain}</b></span>`; });
-    let C = []; const measure = () => { const pr = pin.getBoundingClientRect(); C = phs.map((ph) => { const r = ph.getBoundingClientRect(); return { x: r.left - pr.left + Math.min(r.width, innerWidth * .5) * .5, y: r.top - pr.top + r.height / 2 }; }); };
-    measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
-    let last = -1;
-    scene(root, (p) => {
-      const f = clamp(range(p, .08, .9) * phs.length, 0, phs.length - .001), k = Math.floor(f), fr = smooth(.55, 1, f - k);
-      const a = C[k], b = C[Math.min(k + 1, C.length - 1)]; if (!a) return;
-      const x = lerp(a.x, b.x, fr), y = lerp(a.y, b.y, fr);
-      ring.style.transform = `translate3d(${x}px,${y}px,0) scale(${1 + Math.sin(p * 40) * .015})`;
-      const cur = fr > .5 ? Math.min(k + 1, phs.length - 1) : k;
-      if (cur !== last || p < .05) { last = cur; phs.forEach((ph, i) => { ph.classList.toggle('on', i === cur && p > .05); ph.classList.toggle('done', i < cur && p > .05); }); }
+    const pin = $('.pin', root), ring = $('.lens-ring', root), mag = $('.mag', ring), decl = $('.decl', root), phs = $$('.ph', decl);
+    const foot = $('.lf-t', root);
+    const setText = (lang) => phs.forEach((ph) => { const t = lang === 'en' ? ph.dataset.plain : ph.dataset[lang]; ph._pl.innerHTML = `<b>${t}</b>`; ph._pl.dir = lang === 'ar' ? 'rtl' : 'ltr'; });
+    phs.forEach((ph) => { const legal = ph.textContent.trim(); ph.innerHTML = `<span class="lg">${legal}</span><span class="pl"></span>`; ph._pl = $('.pl', ph); });
+    setText('en');
+    let clone = decl.cloneNode(true); mag.appendChild(clone); let cph = $$('.ph', clone);
+    const reclone = () => { clone.remove(); clone = decl.cloneNode(true); mag.appendChild(clone); cph = $$('.ph', clone); layout(); last = -2; };
+    const FOOT = { en: 'English runs on your device (Gemini Nano). Nothing is sent.', es: 'Spanish also runs on your device. Nothing is sent.', ar: 'Arabic isn\'t on-device yet: only the form\'s own legal text goes to cloud Gemini — never your answers.' };
+    $$('.langs button', root).forEach((b) => b.addEventListener('click', () => {
+      $$('.langs button', root).forEach((x) => x.classList.toggle('on', x === b));
+      setText(b.dataset.l); foot.textContent = FOOT[b.dataset.l]; reclone();
+    }));
+    let C = [], D = { x: 0, y: 0, w: 0 }, R = 0;
+    const layout = () => {
+      const pr = pin.getBoundingClientRect(), dr = decl.getBoundingClientRect();
+      D = { x: dr.left - pr.left, y: dr.top - pr.top, w: dr.width }; R = ring.offsetWidth / 2;
+      clone.style.width = D.w + 'px';
+      C = phs.map((ph) => { const r = ph.getBoundingClientRect(); return { x: r.left - pr.left + Math.min(r.width, D.w * .45) * .5, y: r.top - pr.top + r.height / 2, el: ph }; });
+    };
+    layout(); addEventListener('resize', layout); document.fonts?.ready.then(layout);
+    let hover = null, last = -1, lx = 0, ly = 0;
+    pin.addEventListener('pointermove', (e) => { const pr = pin.getBoundingClientRect(); hover = { x: e.clientX - pr.left, y: e.clientY - pr.top }; });
+    pin.addEventListener('pointerleave', () => { hover = null; });
+    scene(root, (p, st, dt) => {
+      let tx, ty, cur;
+      if (hover) {
+        tx = hover.x; ty = hover.y;
+        cur = C.reduce((best, c, i) => (Math.abs(c.y - ty) < Math.abs(C[best].y - ty) ? i : best), 0);
+      } else {
+        const f = clamp(range(p, .08, .9) * phs.length, 0, phs.length - .001), k = Math.floor(f), fr = smooth(.55, 1, f - k);
+        const a = C[k], b = C[Math.min(k + 1, C.length - 1)]; if (!a) return;
+        tx = lerp(a.x, b.x, fr); ty = lerp(a.y, b.y, fr); cur = fr > .5 ? Math.min(k + 1, phs.length - 1) : k;
+      }
+      lx += (tx - lx) * ML.damp(.18, dt); ly += (ty - ly) * ML.damp(.18, dt);
+      ring.style.transform = `translate3d(${lx}px,${ly}px,0)`;
+      /* magnifier: the clone of the declaration, scaled 2× around the lens centre */
+      const S = 1.6;
+      clone.style.transform = `translate3d(${R - (lx - D.x) * S}px,${R - (ly - D.y) * S}px,0) scale(${S})`;
+      const live = hover || p > .05;
+      if (cur !== last) { last = cur; [phs, cph].forEach((list) => list.forEach((ph, i) => { ph.classList.toggle('on', live && i === cur); ph.classList.toggle('done', !hover && live && i < cur); })); }
     });
   })();
 
@@ -110,11 +146,13 @@
   (() => {
     const root = $('.privacy'); if (!root || !ML.keyhole) return;
     const pin = $('.pin', root), inner = $('.kh-inner', root), cap = $('.kh-cap .stk', root);
-    const kh = ML.keyhole(pin, inner, { facade: false, wall: '#e9e2d2', door: '#e3dbc9', trim: '#f3eee3', dark: '#16202b', ink: '#16202b', ring: '#16202b', start: 42, end: .5 });
+    const kh = ML.keyhole(pin, inner, { facade: false, wall: '#1e6b55', door: '#1e6b55', trim: '#d8b465', dark: '#0d1620', ink: '#0f3d30', ring: '#7a5a22', start: 42, end: .5 });
+    const deco = $('.door-deco', root);
     const CAPS = ['Your passport number', 'stays behind your own door.', '0 sensitive values sent.'];
     ML.sticker(cap, CAPS[0]); let ci = 0;
     scene(root, (p) => {
-      kh.set(ease.inOutQuad(range(p, .18, .82)));
+      const k = ease.inOutQuad(range(p, .18, .82)); kh.set(k);
+      deco.style.opacity = smooth(.55, .85, k); deco.style.setProperty('--glow', smooth(.75, 1, k));
       const n = p < .3 ? 0 : p < .7 ? 1 : 2;
       if (n !== ci) { ci = n; ML.sticker.swap(cap, CAPS[n]); }
     });
@@ -202,6 +240,6 @@
     const gs = ML.blockWord($('.wm', root), root.dataset.word);
     gs.forEach((g) => (g.dataset.b = g.getAttribute('transform')));
     const back = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-    scene(root, (p) => gs.forEach((g, i) => { const t = range(p, .2 + i * .04, .55 + i * .04); g.setAttribute('transform', `${g.dataset.b} translate(0 ${(1 - (t <= 0 ? 0 : back(t))) * 7})`); }));
+    scene(root, () => { const r = root.getBoundingClientRect(), v = clamp((innerHeight - r.top) / r.height); gs.forEach((g, i) => { const t = range(v, .3 + i * .03, .6 + i * .03); g.setAttribute('transform', `${g.dataset.b} translate(0 ${(1 - (t <= 0 ? 0 : back(t))) * 7})`); }); });
   })();
 })();

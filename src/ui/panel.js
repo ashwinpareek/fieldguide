@@ -1,6 +1,6 @@
 // Fieldguide panel. Works with any adapter (in-page or extension bridge).
 import css from './panel.css?inline';
-import { loadGuides, guideFor } from '../engine/guides.js';
+import { loadGuides, guideFor, DEFAULT_GUIDES } from '../engine/guides.js';
 import { explainField, answerQuestion } from '../engine/explain.js';
 import { contradictions, audit } from '../engine/checks.js';
 import { explainDeclaration } from '../engine/declaration.js';
@@ -20,18 +20,21 @@ const route = (r) => `<span class="route ${r}">${r === 'on_device' ? '●' : r =
 export async function mountPanel(adapter, { host = document.body, docked = true, startOpen = true } = {}) {
   const el = document.createElement('fieldguide-panel');
   const root = el.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${css}</style><div class="fg ${docked ? 'dock' : ''} ${startOpen ? '' : 'hidden'}" role="complementary" aria-label="Fieldguide"></div>${docked ? '<button class="fab" hidden>Fieldguide</button>' : ''}`;
+  root.innerHTML = `<style>${css}</style><div class="fg ${docked ? 'dock' : ''} ${startOpen ? '' : 'hidden'}" role="complementary" aria-label="Fieldguide"></div>${docked ? `<button class="fab" ${startOpen ? 'hidden' : ''}>Open Fieldguide</button>` : ''}`;
   host.appendChild(el);
   const $ = root.querySelector('.fg');
   const fab = root.querySelector('.fab');
 
+  // Render first with safe defaults; slow things (Remote Config, IndexedDB, model checks) fill in after,
+  // each with a timeout, so a slow network or a browser without built-in AI never leaves the panel blank.
+  const within = (p, ms, fallback) => Promise.race([Promise.resolve(p).catch(() => fallback), new Promise((r) => setTimeout(() => r(fallback), ms))]);
   const S = {
-    tab: 'guide', snap: await adapter.snapshot(), guides: await loadGuides(), guide: null,
-    current: null, explain: {}, issues: [], facts: await vault.loadFacts(), map: {}, vaultConflicts: [],
-    nano: await onDeviceStatus(), declaration: null, reviewId: null, comments: [], asking: false, answer: null, big: false,
+    tab: 'guide', snap: await within(adapter.snapshot(), 3000, { fields: [], fees: [], declaration: '', host: location.hostname, portal: null, title: document.title }),
+    guides: DEFAULT_GUIDES, guide: null,
+    current: null, explain: {}, issues: [], facts: {}, map: {}, vaultConflicts: [],
+    nano: 'unknown', declaration: null, reviewId: null, comments: [], asking: false, answer: null, big: false,
   };
   S.guide = guideFor(S.guides, S.snap);
-  S.map = await vault.mapFields(S.snap.fields);
 
   const raw = () => S.snap.fields.map((f) => f.value).filter((v) => v && String(v).length >= 4);
   const field = (k) => S.snap.fields.find((f) => f.key === k);
@@ -152,7 +155,7 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     if (t.dataset.focus) { e.preventDefault(); return adapter.focus(t.dataset.focus); }
     const f = field(S.current);
     switch (t.dataset.act) {
-      case 'hide': $.classList.add('hidden'); fab.hidden = false; break;
+      case 'hide': $.classList.add('hidden'); fab.hidden = false; document.body.classList.remove('fg-panel-open'); break;
       case 'big': S.big = !S.big; render(); break;
       case 'speak': { const ex = S.explain[`${f.key}|${settings.lang}`]; speak(`${ex.plain} ${ex.why} ${ex.mistake}`, settings.lang); break; }
       case 'speakans': speak(S.answer.answer, settings.lang); break;
@@ -188,11 +191,12 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
   });
   $.addEventListener('change', (e) => {
     const a = e.target.dataset.act;
-    if (a === 'lang') { settings.lang = e.target.value; S.answer = null; render(); explainCurrent(); }
+    if (a === 'lang') { settings.lang = e.target.value; S.answer = null; render(); explainCurrent(); document.dispatchEvent(new CustomEvent('fieldguide:lang', { detail: settings.lang })); }
     if (a === 'nocloud') { settings.neverCloud = e.target.checked; render(); }
   });
   $.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.act === 'askinput') ask(e.target.value); });
-  fab?.addEventListener('click', () => { $.classList.remove('hidden'); fab.hidden = true; });
+  fab?.addEventListener('click', () => { $.classList.remove('hidden'); fab.hidden = true; document.body.classList.add('fg-panel-open'); });
+  if (docked && startOpen) document.body.classList.add('fg-panel-open');
 
   async function ask(q) {
     if (!q?.trim()) return;
@@ -229,5 +233,13 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
 
   recheck();
   render();
+  (async () => {
+    S.guides = await within(loadGuides(), 2500, DEFAULT_GUIDES); S.guide = guideFor(S.guides, S.snap) || S.guide;
+    S.facts = await within(vault.loadFacts(), 2000, {});
+    S.nano = await within(onDeviceStatus(), 2000, 'unsupported');
+    recheck(); render();
+    S.map = await within(vault.mapFields(S.snap.fields), 6000, S.map);
+    recheck(); render();
+  })();
   return { el, state: S, open: () => { $.classList.remove('hidden'); if (fab) fab.hidden = true; } };
 }
