@@ -77,3 +77,21 @@ export async function plainLabel(field, guide, { lang, langName, rawValues } = {
   });
   return { text: firstSentence(r.plain) || note || field.label, route: r.route };
 }
+
+// Cloud route: one request for a batch of questions instead of one per question
+// (fewer round trips, no rate-limit bursts). Still masked: labels and help text only.
+export async function plainLabelsBatch(fields, guide, { lang, langName = 'English', rawValues } = {}) {
+  const qs = fields.map((f) => { const c = maskedFieldContext(f); return { label: c.label, help: c.help, type: c.type }; });
+  const r = await run({
+    name: `Plain words: ${fields.length} questions`,
+    lang, rawValues,
+    system: 'You rewrite official form questions in plain words. Never ask for or repeat personal data.',
+    prompt: `Rewrite each official form question in plain ${langName} that a 12 year old understands.
+Rules for each: exactly ONE short sentence, at most 14 words, exact meaning kept, start with "Write", "Choose" (select/radio) or "Tick" (checkbox), translated into ${langName}. No advice, never invent requirements.
+Return {"plain": [one sentence per question, same order, ${qs.length} items]}.
+QUESTIONS: ${JSON.stringify(qs)}`,
+    schema: { plain: 'string[]' },
+    fallback: () => ({ plain: fields.map((f) => guide?.fields?.[f.key]?.note || f.help || f.label) }),
+  });
+  return fields.map((f, i) => ({ text: firstSentence(r.plain?.[i]) || guide?.fields?.[f.key]?.note || f.label, route: r.route }));
+}

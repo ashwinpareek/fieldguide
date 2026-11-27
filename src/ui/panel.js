@@ -1,7 +1,7 @@
 // Fieldguide panel. Works with any adapter (in-page or extension bridge).
 import css from './panel.css?inline';
 import { loadGuides, guideFor, DEFAULT_GUIDES } from '../engine/guides.js';
-import { explainField, answerQuestion, plainLabel } from '../engine/explain.js';
+import { explainField, answerQuestion, plainLabel, plainLabelsBatch } from '../engine/explain.js';
 import { contradictions, audit } from '../engine/checks.js';
 import { explainDeclaration } from '../engine/declaration.js';
 import * as vault from '../engine/vault.js';
@@ -65,12 +65,27 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     const run = ++plainRun;
     const list = plainFields();
     S.plainBusy = true; S.plainDone = 0; S.plainTotal = list.length; render();
-    for (const f of list) {
-      if (run !== plainRun || !S.plainOn) return;
-      const r = await plainLabel(f, S.guide, { lang: settings.lang, langName: langName(settings.lang), rawValues: raw() });
-      if (run !== plainRun || !S.plainOn) return;
-      await adapter.plain?.({ [f.key]: r });
-      S.plainDone++; render();
+    const opts = { lang: settings.lang, langName: langName(settings.lang), rawValues: raw() };
+    // On-device: one question at a time (small prompts for Nano, lines appear one by one).
+    // Cloud: batches of 10 in one request each, so a whole form is 2-3 calls, not 25.
+    const local = !settings.simulateNoNano && S.nano === 'available' && ON_DEVICE_LANGS.includes(settings.lang);
+    if (local) {
+      for (const f of list) {
+        if (run !== plainRun || !S.plainOn) return;
+        const r = await plainLabel(f, S.guide, opts);
+        if (run !== plainRun || !S.plainOn) return;
+        await adapter.plain?.({ [f.key]: r });
+        S.plainDone++; render();
+      }
+    } else {
+      for (let i = 0; i < list.length; i += 10) {
+        if (run !== plainRun || !S.plainOn) return;
+        const chunk = list.slice(i, i + 10);
+        const rs = await plainLabelsBatch(chunk, S.guide, opts);
+        if (run !== plainRun || !S.plainOn) return;
+        await adapter.plain?.(Object.fromEntries(chunk.map((f, j) => [f.key, rs[j]])));
+        S.plainDone += chunk.length; render();
+      }
     }
     S.plainBusy = false; render();
   }
