@@ -434,7 +434,11 @@ Plain words, short sentences, reading level of a 12 year old. Never ask for or r
 	function plainPrompt(field, langName = "English") {
 		const ctx = maskedFieldContext(field);
 		return `Rewrite one question from an official form in plain ${langName} that a 12 year old understands.
-Rules: exactly ONE short sentence, at most 14 words. Keep the exact meaning. Start with a verb when you can ("Write…", "Tick…").
+Rules: exactly ONE short sentence, at most 14 words. Keep the exact meaning. Start with the verb "${{
+			select: "Choose",
+			radio: "Choose",
+			checkbox: "Tick"
+		}[ctx.type] || "Write"}" (in ${langName}).
 No explanation, no advice, no quotes, no preamble. Never invent requirements.
 QUESTION: ${JSON.stringify({
 			label: ctx.label,
