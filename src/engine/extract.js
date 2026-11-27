@@ -33,10 +33,11 @@ export function extractFields(form) {
     const key = fieldKey(el);
     if (!key) continue;
     if (el.type === 'radio') {
-      const f = seen.get(key) || { key, type: 'radio', label: labelFor(el, root), help: helpFor(el, root), required: el.required, options: [], value: '', els: [] };
+      const legend = txt(el.closest('fieldset')?.querySelector('legend'));
+      const f = seen.get(key) || { key, type: 'radio', label: legend || labelFor(el, root), help: helpFor(el, root), required: el.required, options: [], value: '', els: [] };
       const optLabel = txt(root.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || el.value;
       f.options.push(optLabel); f.els.push(el);
-      if (el.checked) f.value = el.value;
+      if (el.checked) { f.value = el.value; f.display = optLabel; }
       seen.set(key, f);
       continue;
     }
@@ -48,6 +49,7 @@ export function extractFields(form) {
       required: el.required,
       options: el.tagName === 'SELECT' ? [...el.options].filter((o) => o.value).map((o) => o.textContent.trim()) : [],
       value: el.type === 'checkbox' ? (el.checked ? 'checked' : '') : el.value,
+      display: el.tagName === 'SELECT' && el.value ? el.selectedOptions[0]?.textContent.trim() : undefined,
       section: txt(el.closest('section, fieldset')?.querySelector('h2, h3, legend')),
       els: [el],
     });

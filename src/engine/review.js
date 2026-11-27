@@ -12,7 +12,10 @@ export function snapshot({ fields, contradictions, declaration, site }) {
       key: f.key,
       label: scrubText(f.label).text,
       section: f.section || '',
-      answer: !f.value ? '' : isSensitiveLabel(f.label) ? '🔒 protected' : scrubText(String(f.value)).text,
+      // Protected fields hidden; choices shown as the words the user picked; free text still scrubbed for stray IDs.
+      answer: !f.value ? '' : isSensitiveLabel(f.label) ? '🔒 protected'
+        : f.display ? f.display
+        : ['text', 'textarea', 'search'].includes(f.type) ? scrubText(String(f.value)).text : String(f.value),
       required: !!f.required,
     })),
     flags: contradictions.map((c) => ({ title: c.title, detail: scrubText(c.detail).text, severity: c.severity, fields: c.fields })),
