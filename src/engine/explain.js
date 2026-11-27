@@ -3,15 +3,20 @@
 import { run } from './ai.js';
 import { maskedFieldContext, scrubText, isSensitiveLabel } from './pii.js';
 
-const SYSTEM = `You are Fieldguide, a calm guide that helps people understand ONE question on an official form.
+export const SYSTEM = `You are Fieldguide, a calm guide that helps people understand ONE question on an official form.
 Rules: Use only the FORM TEXT and GUIDE NOTE given. Do not invent requirements, deadlines or fees.
 Never give legal advice or tell the user what to answer. Explain what the question means, why it matters, and one common mistake.
 Plain words, short sentences, reading level of a 12 year old. Never ask for or repeat personal data.`;
 
-export async function explainField(field, guide, { lang, rawValues } = {}) {
+// Shared with the Apple app (apple/engine-entry.js), so web, extension and iOS/macOS send the same masked prompt.
+export function explainPrompt(field, guide) {
   const ctx = maskedFieldContext(field);
   const note = guide?.fields?.[field.key] || {};
-  const prompt = `FORM TEXT: ${JSON.stringify(ctx)}\nGUIDE NOTE: ${JSON.stringify(note)}\nReturn {"plain": one or two sentences explaining the question, "why": why it matters, "mistake": one common mistake, "check": what to look at before answering}.`;
+  return { ctx, note, prompt: `FORM TEXT: ${JSON.stringify(ctx)}\nGUIDE NOTE: ${JSON.stringify(note)}\nReturn {"plain": one or two sentences explaining the question, "why": why it matters, "mistake": one common mistake, "check": what to look at before answering}.` };
+}
+
+export function explainField(field, guide, { lang, rawValues } = {}) {
+  const { ctx, note, prompt } = explainPrompt(field, guide);
   return run({
     name: `Explain “${ctx.label.slice(0, 40)}”`,
     lang, rawValues,

@@ -8,7 +8,8 @@
     "build:ext": "./build-ext.sh",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
-    "eval": "node scripts/eval-firewall.mjs"
+    "eval": "node scripts/eval-firewall.mjs",
+    "build:apple-engine": "vite build -c apple/vite.engine.config.js"
   },
   "license": "Apache-2.0",
   "dependencies": {

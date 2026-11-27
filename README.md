@@ -3,11 +3,12 @@
 **A safety check for the forms that change your life.**
 Fieldguide explains each question of a high-stakes form (visa, tax, insurance, benefits, medical intake) in plain words and in your language, keeps your personal data on your device, and catches mistakes before you submit.
 
-Built for Google's **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference**: Gemini Nano on-device in Chrome first, cloud Gemini only with masked text.
+Built for Google's **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference**: the device's own model first (Gemini Nano in Chrome, Apple Foundation Models on iPhone and Mac), cloud Gemini only with masked text.
 
 - Live site and demo: https://fieldguide-weld.vercel.app (demo portal: `/demo/`)
 - Chrome extension: download `fieldguide-extension.zip` from the site, or build it (below)
-- Platform: Web (Chrome) — web app + Chrome extension. iOS (Apple Foundation Models) is planned next.
+- Platforms: **Web** (Chrome) · **Chrome extension** · **iPhone and Mac** (SwiftUI, Apple Foundation Models via Firebase AI Logic, see [`apple/`](apple/README.md))
+- One engine everywhere: the same `pii.js` + `checks.js` run in the browser, in the extension and inside the Apple app (JavaScriptCore).
 
 > Fieldguide explains a form's own text. It is not legal, tax or immigration advice. The demo country (Republic of Examplia) is fictional.
 
@@ -101,6 +102,7 @@ src/ui/       panel.js + panel.css — the Fieldguide panel (shadow DOM), same c
 demo/         fictional Examplia eVisa portal (with "Fill sample answers" and a look-alike-site mode)
 review/       reviewer page for family review
 extension/    MV3: content script bridge + side panel (engine runs in the extension origin)
+apple/        SwiftUI app for iOS 27 + macOS 27: Vision OCR of paper forms, Plain mode, hybrid Apple FM → Gemini, same JS engine via JavaScriptCore
 index.html    landing page: paper & ink theme; motion built from my motion-library modules (papers, sticker, ink dissolve, keyhole, wordmark)
 ```
 

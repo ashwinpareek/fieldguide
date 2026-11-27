@@ -1,0 +1,30 @@
+{
+  "id": "examplia-ev1",
+  "title": "Examplia short-stay visa · Form EV-1",
+  "detect": ["EXAMPLIA", "EV-1"],
+  "dateOrder": "DMY",
+  "fields": [
+    { "key": "surname", "label": "Surname", "type": "text", "required": true, "help": "As shown in your passport.", "section": "Personal details" },
+    { "key": "given_names", "label": "Given names", "type": "text", "required": true, "help": "Include all given names.", "section": "Personal details" },
+    { "key": "dob", "label": "Date of birth", "type": "date", "required": true, "section": "Personal details" },
+    { "key": "nationality", "label": "Nationality", "type": "text", "required": true, "help": "State of which you are a national, per your travel document.", "section": "Personal details" },
+    { "key": "passport_number", "label": "Passport number", "type": "text", "required": true, "help": "Number of travel document.", "section": "Travel document" },
+    { "key": "passport_issue_date", "label": "Date of issue", "type": "date", "required": true, "section": "Travel document" },
+    { "key": "passport_expiry_date", "label": "Valid until", "type": "date", "required": true, "help": "Travel document must be valid for not less than six months beyond the intended date of entry.", "section": "Travel document" },
+    { "key": "visa_type", "label": "Visa category", "type": "select", "required": true, "help": "Category must correspond to the main purpose of stay.", "section": "Your journey",
+      "choices": [ { "text": "Tourist, single entry", "value": "tourist_single" }, { "text": "Tourist, multiple entry", "value": "tourist_multiple" }, { "text": "Business visitor", "value": "business" }, { "text": "Short course / student", "value": "student" } ] },
+    { "key": "arrival_date", "label": "Intended date of arrival", "type": "date", "required": true, "section": "Your journey" },
+    { "key": "departure_date", "label": "Intended date of departure", "type": "date", "required": true, "section": "Your journey" },
+    { "key": "address_in_examplia", "label": "Address of accommodation in Examplia", "type": "text", "required": true, "section": "Your journey" },
+    { "key": "employment_status", "label": "Current occupational status", "type": "select", "required": true, "section": "Work and money",
+      "choices": [ { "text": "Employed", "value": "employed" }, { "text": "Self-employed", "value": "self_employed" }, { "text": "Unemployed", "value": "unemployed" }, { "text": "Student", "value": "student" }, { "text": "Retired", "value": "retired" } ] },
+    { "key": "employer_name", "label": "Employer", "type": "text", "required": false, "help": "Name of current employer, if any.", "section": "Work and money" },
+    { "key": "monthly_income", "label": "Monthly salary (USD)", "type": "number", "required": false, "section": "Work and money" },
+    { "key": "funds_available", "label": "Means of subsistence available for the stay (USD)", "type": "number", "required": true, "help": "Documentary evidence may be requested.", "section": "Work and money" },
+    { "key": "who_pays", "label": "Cost of travel and stay covered by", "type": "select", "required": true, "section": "Work and money",
+      "choices": [ { "text": "The applicant", "value": "self" }, { "text": "A sponsor", "value": "sponsor" } ] },
+    { "key": "previous_refusal", "label": "Have you ever been refused a visa or entry to any country?", "type": "radio", "required": true, "section": "History",
+      "choices": [ { "text": "Yes", "value": "yes" }, { "text": "No", "value": "no" } ] },
+    { "key": "refusal_details", "label": "If yes, give details (country, year, reason)", "type": "textarea", "required": false, "section": "History" }
+  ]
+}
