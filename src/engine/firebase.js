@@ -16,7 +16,7 @@ export async function firebase() {
   const app = initializeApp(firebaseConfig);
   if (recaptchaSiteKey) {
     // Debug tokens (accepted by the hackathon) for local dev and the extension origin, where reCAPTCHA can't run.
-    if (['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'chrome-extension:') self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    if (['localhost', '127.0.0.1'].includes(location.hostname) || /^(chrome|safari-web|moz)-extension:$/.test(location.protocol)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     appCheckMod.initializeAppCheck(app, {
       provider: recaptchaProvider === 'v3' ? new appCheckMod.ReCaptchaV3Provider(recaptchaSiteKey) : new appCheckMod.ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true,

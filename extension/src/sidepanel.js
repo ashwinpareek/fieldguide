@@ -25,6 +25,7 @@ async function attach() {
   if (!tab?.id || current?.tabId === tab.id) return;
   current?.panel?.el.remove();
   const host = document.getElementById('host');
+  if (pinned) document.title = 'Fieldguide';
   const empty = () => { host.innerHTML = '<p style="font:14px Inter Tight,system-ui;padding:20px">Fieldguide works on web pages with a form. Open one (try the demo portal) and click the toolbar icon again.</p>'; current = null; };
   const port = chrome.tabs.connect(tab.id, { name: 'fieldguide' });
   let alive = true; port.onDisconnect.addListener(() => { alive = false; void chrome.runtime.lastError; if (!current?.panel) empty(); });
@@ -34,6 +35,7 @@ async function attach() {
   host.querySelector('p')?.remove();
   current.panel = panel;
 }
-chrome.tabs.onActivated.addListener(attach);
+const pinned = new URLSearchParams(location.search).has('tab');
+if (!pinned) chrome.tabs.onActivated.addListener(attach);
 chrome.tabs.onUpdated.addListener((id, info) => { if (info.status === 'complete' && id === current?.tabId) { current = null; attach(); } });
 attach();
