@@ -76,9 +76,9 @@ export const RULES = [
 export function contradictions(answers, guide, vaultConflicts = []) {
   const out = [];
   for (const r of RULES) {
-    try { if (r.test(answers, guide)) out.push({ id: r.id, severity: r.severity, title: r.title, detail: r.say(answers, guide), fields: r.fields }); } catch {}
+    try { if (r.test(answers, guide)) out.push({ id: r.id, severity: r.severity, kind: r.severity === 'block' ? 'Contradiction' : 'Possible inconsistency', title: r.title, detail: r.say(answers, guide), fields: r.fields, why: `Rule “${r.id}” compares: ${r.fields.join(', ')}` }); } catch {}
   }
-  for (const c of vaultConflicts) out.push({ id: 'vault_' + c.key, severity: 'review', title: 'Different from what you said before', detail: c.detail, fields: [c.key] });
+  for (const c of vaultConflicts) out.push({ id: 'vault_' + c.key, severity: 'review', kind: 'Possible inconsistency', title: 'Different from what you said before', detail: c.detail, fields: [c.key], why: 'Compared with your encrypted vault on this device' });
   return out;
 }
 
@@ -98,12 +98,13 @@ export function audit({ fields, answers, guide, fees, vaultConflicts, privacyTot
     const official = Object.values(guide.officialFees);
     const selected = fees.filter((f) => f.checked && f.amount > 0);
     const unknown = selected.filter((f) => !official.includes(f.amount));
-    items.push({ id: 'fees', label: 'Fees match the official schedule', status: unknown.length ? 'review' : 'ok', detail: unknown.length ? `${unknown.map((f) => `${guide.currency} ${f.amount} “${f.label.slice(0, 48)}”`).join('; ')} is not in the ${guide.feeSource}. Optional extras are usually not required.` : `Matches ${guide.feeSource}`, list: unknown });
+    items.push({ id: 'fees', label: 'Fees match the official schedule', status: unknown.length ? 'review' : 'ok', detail: unknown.length ? `${unknown.map((f) => `${guide.currency} ${f.amount} “${f.label.slice(0, 48)}”`).join('; ')} is not in the ${guide.feeSource} (last checked ${guide.feesCheckedOn}). Optional extras are usually not required.` : `Matches ${guide.feeSource} (last checked ${guide.feesCheckedOn})`, list: unknown });
     const off = hostIsOfficial(guide, host);
     items.push({ id: 'site', label: 'This is the official site', status: off ? 'ok' : 'block', detail: off ? `${host} is listed as the official portal` : `${host} is NOT on the official list for ${guide.name}. Look-alike sites charge extra fees.` });
   }
   if (!answers.declaration) items.push({ id: 'declaration', label: 'Declaration understood', status: 'review', detail: 'Read “Explain my declaration” before ticking it.' });
 
+  items.forEach((i) => { i.basis = { required: 'The form marks these questions with *', consistency: 'Deterministic rules in checks.js, no AI', privacy: 'Live count from the privacy log', fees: guide ? `${guide.feeSource}, checked ${guide.feesCheckedOn}` : '', site: guide ? `Official host list for ${guide.name}` : '', declaration: 'Declaration box not ticked yet' }[i.id]; });
   const verdict = items.some((i) => i.status === 'block') ? 'block' : items.some((i) => i.status === 'review') ? 'review' : 'clear';
   return { verdict, items, contradictions: cs };
 }

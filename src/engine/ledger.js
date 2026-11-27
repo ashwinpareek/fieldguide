@@ -19,6 +19,8 @@ export function record(e) {
     task: e.task,
     route: e.route,
     reason: e.reason || '',
+    asked: e.asked || '',     // inference mode requested from Firebase AI Logic
+    source: e.source || '',   // response.inferenceSource reported back
     sensitiveDetected: e.sensitiveDetected || 0,
     sensitiveSent: [ROUTE.IN_CLOUD, ROUTE.SHARED].includes(e.route) ? (e.sensitiveSent || 0) : 0,
     bytesSent: [ROUTE.IN_CLOUD, ROUTE.SHARED].includes(e.route) ? (e.bytesSent || 0) : 0,

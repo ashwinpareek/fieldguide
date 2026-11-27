@@ -17,6 +17,7 @@ export const DEFAULT_GUIDES = {
         tourist_single: 60, tourist_multiple: 120, business: 90, student: 75,
       },
       feeSource: 'Examplia Ministry of Foreign Affairs fee schedule (fictional), 2026',
+      feesCheckedOn: '2026-11-20',
       passportValidityMonths: 6,
       minFundsPerDay: 80,
       fields: {

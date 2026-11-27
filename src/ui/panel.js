@@ -65,19 +65,19 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
       <button class="iconbtn" data-act="big" title="Larger text" aria-pressed="${S.big}">Aa</button>${docked ? '<button class="iconbtn" data-act="hide" title="Hide panel">✕</button>' : ''}</div>
       <div class="status">
         <span class="chip ${S.nano === 'available' ? 'on_device' : ''}"><i></i>${nano}</span>
-        <span class="chip ${hasFirebase() ? 'in_cloud' : 'local_rules'}"><i></i>${hasFirebase() ? (settings.neverCloud ? 'Cloud off' : 'Cloud fallback: masked only') : 'Local rules mode'}</span>
+        <span class="chip ${hasFirebase() ? 'in_cloud' : 'local_rules'}"><i></i>${hasFirebase() ? (settings.neverCloud ? 'Strict privacy: cloud refused' : settings.simulateNoNano ? 'Simulating: no on-device model' : 'Cloud fallback: masked only') : 'Local rules mode'}</span>
         <span class="chip ok"><i></i>${t.sensitiveSent} sensitive values sent</span>
       </div>
       <div class="status">
         <select class="lang" data-act="lang" aria-label="Language">${Object.entries(LANGS).map(([c, n]) => `<option value="${c}" ${c === settings.lang ? 'selected' : ''}>${n}${ON_DEVICE_LANGS.includes(c) ? '' : ' · cloud'}</option>`).join('')}</select>
-        <label class="toggle"><input type="checkbox" data-act="nocloud" ${settings.neverCloud ? 'checked' : ''}> Never use cloud</label>
+        <label class="toggle" title="Refuse every cloud request; on-device model or local rules only"><input type="checkbox" data-act="nocloud" ${settings.neverCloud ? 'checked' : ''}> Strict privacy (on-device only)</label>
       </div>`;
   }
 
   function nav() {
     const blocks = S.issues.filter((i) => i.severity === 'block').length;
     const n = S.issues.length ? `<span class="n ${blocks ? '' : 'rev'}">${S.issues.length}</span>` : '';
-    const tabs = [['guide', 'Guide'], ['checks', 'Checks' + n], ['vault', 'Vault'], ['review', 'Review'], ['privacy', 'Privacy log']];
+    const tabs = [['guide', 'Understand'], ['checks', 'Verify' + n], ['privacy', 'Protect'], ['vault', 'Vault'], ['review', 'Review']];
     return `<nav role="tablist">${tabs.map(([id, l]) => `<button role="tab" data-tab="${id}" aria-selected="${S.tab === id}">${l}</button>`).join('')}</nav>`;
   }
 
@@ -93,19 +93,19 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
          <div class="row" style="margin-top:12px">${route(ex.route)}<button class="btn ghost small" data-act="speak">🔊 Read aloud</button></div>`;
     const fieldIssues = S.issues.filter((i) => i.fields.includes(f.key));
     const sugg = S.map[f.key] && S.facts[S.map[f.key]] && !f.value ? `<div class="card"><p class="lbl">(From your vault)</p><div class="row"><span>${esc(vault.FACTS[S.map[f.key]].label)}: <b>${esc(maskForDisplay(S.facts[S.map[f.key]].value))}</b></span><button class="btn small" data-act="fill" data-key="${esc(f.key)}">Fill in</button></div><p class="note">Filled from this device only. Nothing is sent.</p></div>` : '';
-    return `<p class="lbl">(Question ${idx} of ${S.snap.fields.length}${f.section ? ' · ' + esc(f.section) : ''})</p>
-      <div class="card"><h3>${esc(f.label)}${f.required ? ' <span title="required">*</span>' : ''}</h3>${prot ? '<p class="lock">🔒 Protected field: your answer never leaves this device.</p>' : ''}${body}
+    return `<p class="lbl" aria-live="polite">(Question ${idx} of ${S.snap.fields.length}${f.section ? ' · ' + esc(f.section) : ''})</p>
+      <div class="card" aria-live="polite"><h3>${esc(f.label)}${f.required ? ' <span title="required">*</span>' : ''}</h3>${prot ? '<p class="lock">🔒 Protected field: your answer never leaves this device.</p>' : ''}${body}
         <div class="ask"><input type="text" placeholder="Ask about this question…" data-act="askinput" aria-label="Ask a question">${voiceSupported() ? '<button class="iconbtn" data-act="mic" title="Ask by voice">🎤</button>' : ''}<button class="btn small" data-act="ask">Ask</button></div>
         ${S.asking ? '<div class="answer"><span class="spin"></span> Thinking…</div>' : S.answer ? `<div class="answer">${esc(S.answer.answer)}<div class="row" style="margin-top:8px">${route(S.answer.route)}<button class="btn ghost small" data-act="speakans">🔊</button></div></div>` : ''}
       </div>${sugg}${fieldIssues.map(issue).join('')}`;
   }
 
-  const issue = (i) => `<div class="issue ${i.severity}" data-focus="${esc(i.fields[i.fields.length - 1])}"><b>${i.severity === 'block' ? '⛔' : '⚠︎'} ${esc(i.title)}</b><small>${esc(i.detail)}</small></div>`;
+  const issue = (i) => `<div class="issue ${i.severity}" data-focus="${esc(i.fields[i.fields.length - 1])}" role="button" tabindex="0" aria-label="${esc((i.kind || '') + ': ' + i.title + '. Go to the question.')}"><span class="kind">${esc(i.kind || (i.severity === 'block' ? 'Contradiction' : 'Possible inconsistency'))}</span><b>${i.severity === 'block' ? '⛔' : '⚠︎'} ${esc(i.title)}</b><small>${esc(i.detail)}</small>${i.why ? `<small class="why">Why flagged: ${esc(i.why)}</small>` : ''}</div>`;
   const issuesTeaser = () => (S.issues.length ? `<p class="lbl" style="margin-top:14px">(Things to look at)</p>${S.issues.slice(0, 3).map(issue).join('')}` : '');
 
   function checksTab() {
     const decl = S.declaration;
-    return `<p class="lbl">(Contradiction radar · checked on this device, no AI)</p>
+    return `<p class="lbl">(Verify · contradiction radar · deterministic rules on this device, no AI)</p>
       ${S.issues.length ? S.issues.map(issue).join('') : '<div class="card">✓ Your answers agree with each other so far.</div>'}
       <p class="lbl" style="margin-top:16px">(Explain my declaration)</p>
       <div class="card">${!S.snap.declaration ? '<p>No declaration found on this page yet.</p>' : decl?.loading ? '<span class="spin"></span> Reading the declaration…' : decl ? `<p><b>${esc(decl.summary)}</b></p><ul class="promises">${(decl.promises || []).map((p) => `<li class="${(decl.serious || []).some((s) => s && p.includes(s.slice(0, 25))) ? 'serious' : ''}">${esc(p)}</li>`).join('')}</ul>${route(decl.route)}<button class="btn ghost small" data-act="speakdecl" style="margin-left:6px">🔊</button>` : '<p>Before you tick the declaration, see what you are promising, in plain words.</p><button class="btn small" data-act="decl">Explain my declaration</button>'}</div>
@@ -134,7 +134,11 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     const items = ledger.all().slice().reverse();
     return `<div class="big-n"><div class="zero"><strong>${t.sensitiveSent}</strong><span>sensitive values sent</span></div><div><strong>${t.sensitiveDetected}</strong><span>protected on this device</span></div>
       <div><strong>${t.on_device || 0}</strong><span>AI answers on this device</span></div><div><strong>${t.in_cloud || 0}</strong><span>cloud answers (masked)</span></div></div>
-      <div class="card"><p class="lbl">(Live log)</p>${items.length ? `<ul class="log">${items.map((e) => `<li>${route(e.route)} <b>${esc(e.task)}</b><br><small>${esc(e.reason)}${e.ms ? ` · ${e.ms} ms` : ''}${e.bytesSent ? ` · ${e.bytesSent} bytes` : ''}</small>${e.payload ? `<details><summary>Exactly what was sent</summary><pre>${esc(e.payload)}</pre></details>` : ''}</li>`).join('')}</ul>` : '<p class="note">Nothing yet. Every AI request will appear here with where it ran.</p>'}</div>`;
+      <div class="card"><p class="lbl">(Try the hybrid states)</p>
+        <label class="toggle"><input type="checkbox" data-act="simnano" ${settings.simulateNoNano ? 'checked' : ''}> Simulate: no on-device model</label><br>
+        <label class="toggle"><input type="checkbox" data-act="nocloud" ${settings.neverCloud ? 'checked' : ''}> Strict privacy: refuse cloud</label>
+        <p class="note">1 on-device → 2 no model → masked cloud → 3 strict privacy → local rules only. Click a question after each switch and watch the log.</p></div>
+      <div class="card"><p class="lbl">(Live log · every AI request)</p>${items.length ? `<ul class="log" aria-live="polite">${items.map((e) => `<li>${route(e.route)} <b>${esc(e.task)}</b><br><small>${e.asked ? `Asked Firebase AI Logic: <code>${esc(e.asked)}</code> · ` : ''}${e.source ? `inferenceSource: <code>${esc(e.source)}</code> · ` : ''}${esc(e.reason)}${e.ms ? ` · ${e.ms} ms` : ''}${e.bytesSent ? ` · ${e.bytesSent} bytes` : ''}</small>${e.payload ? `<details><summary>Exactly what was sent</summary><pre>${esc(e.payload)}</pre></details>` : ''}</li>`).join('')}</ul>` : '<p class="note">Nothing yet. Every AI request will appear here with where it ran.</p>'}</div>`;
   }
 
   function render() {
@@ -192,9 +196,13 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
   $.addEventListener('change', (e) => {
     const a = e.target.dataset.act;
     if (a === 'lang') { settings.lang = e.target.value; S.answer = null; render(); explainCurrent(); document.dispatchEvent(new CustomEvent('fieldguide:lang', { detail: settings.lang })); }
-    if (a === 'nocloud') { settings.neverCloud = e.target.checked; render(); }
+    if (a === 'nocloud') { settings.neverCloud = e.target.checked; S.explain = {}; render(); explainCurrent(); }
+    if (a === 'simnano') { settings.simulateNoNano = e.target.checked; S.explain = {}; render(); explainCurrent(); }
   });
-  $.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.act === 'askinput') ask(e.target.value); });
+  $.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.dataset.act === 'askinput') ask(e.target.value);
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.focus) { e.preventDefault(); adapter.focus(e.target.dataset.focus); }
+  });
   fab?.addEventListener('click', () => { $.classList.remove('hidden'); fab.hidden = true; document.body.classList.add('fg-panel-open'); });
   if (docked && startOpen) document.body.classList.add('fg-panel-open');
 
@@ -211,6 +219,19 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
   adapter.on('submit', ({ id, snapshot }) => { S.snap = snapshot; recheck(); showAudit(id); });
   ledger.subscribe(() => { if (S.tab === 'privacy' || true) render(); });
 
+  // Submission readiness report: masked, generated on this device, nothing uploaded.
+  function downloadReport(r) {
+    const t = ledger.totals();
+    const lines = [`FIELDGUIDE · SUBMISSION READINESS REPORT`, `${S.guide?.name || S.snap.host} · ${new Date().toLocaleString()}`, `Verdict: ${r.verdict.toUpperCase()}`, '',
+      ...r.items.map((i) => `[${i.status.toUpperCase()}] ${i.label}\n    ${i.detail}${i.basis ? `\n    Based on: ${i.basis}` : ''}`), '',
+      'Flags:', ...(r.contradictions.length ? r.contradictions.map((c) => `- ${c.kind}: ${c.title} — ${c.detail}`) : ['- none']), '',
+      `Privacy: ${t.requests} AI requests · ${t.on_device || 0} on this device · ${t.in_cloud || 0} cloud (masked) · ${t.sensitiveSent} sensitive values sent`,
+      '', 'Your answers are not included in this report. Fieldguide explains a form\'s own text; it is not legal advice.'];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+    a.download = 'fieldguide-report.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
   function showAudit(id) {
     const fees = S.snap.fees;
     const ans = Object.fromEntries(S.snap.fields.map((f) => [f.key, f.value]));
@@ -219,12 +240,13 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     const m = document.createElement('div');
     m.className = 'modal';
     m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Submission check"><p class="lbl">(Submission check)</p><h2>Before you submit</h2><span class="verdict ${r.verdict}">${v}</span>
-      <ul class="audit">${r.items.map((i) => `<li><span class="ic ${i.status}">${i.status === 'ok' ? '✓' : i.status === 'block' ? '!' : '?'}</span><div><b>${esc(i.label)}</b><small>${esc(i.detail)}</small>${(i.list || []).filter((x) => x.title).map((x) => `<small>• ${esc(x.title)}: ${esc(x.detail)}</small>`).join('')}</div></li>`).join('')}</ul>
-      <div class="row"><button class="btn" data-m="fix">Go back and fix</button>${r.verdict !== 'block' ? `<button class="btn ghost" data-m="go">${r.verdict === 'clear' ? 'Submit' : 'Submit anyway'}</button>` : ''}</div>
+      <ul class="audit">${r.items.map((i) => `<li><span class="ic ${i.status}">${i.status === 'ok' ? '✓' : i.status === 'block' ? '!' : '?'}</span><div><b>${esc(i.label)}</b><small>${esc(i.detail)}</small>${i.basis ? `<small class="why">Based on: ${esc(i.basis)}</small>` : ''}${(i.list || []).filter((x) => x.title).map((x) => `<small>• ${esc(x.title)}: ${esc(x.detail)}</small>`).join('')}</div></li>`).join('')}</ul>
+      <div class="row"><button class="btn" data-m="fix">Go back and fix</button><button class="btn ghost" data-m="report">Download report</button>${r.verdict !== 'block' ? `<button class="btn ghost" data-m="go">${r.verdict === 'clear' ? 'Submit' : 'Submit anyway'}</button>` : ''}</div>
       <p class="note">Checked on this device by rules, not AI. Fieldguide never submits for you.</p></div>`;
     root.appendChild(m);
     m.addEventListener('click', (e) => {
       const b = e.target.closest('[data-m]'); if (!b) return;
+      if (b.dataset.m === 'report') return downloadReport(r);
       m.remove();
       if (b.dataset.m === 'go') adapter.resolveSubmit(id, true);
       else { adapter.resolveSubmit(id, false); const first = r.contradictions[0]; if (first) adapter.focus(first.fields[first.fields.length - 1]); S.tab = 'checks'; render(); }

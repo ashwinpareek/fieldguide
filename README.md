@@ -23,6 +23,12 @@ High-stakes forms rarely ask hard questions. They ask easy-looking ones, in form
 
 Generic AI assistants make this worse in one way: to help, they want you to paste your personal data into a cloud chat.
 
+## Three ideas: Understand · Protect · Verify
+
+1. **Understand**: each question and the declaration explained in plain words, in your language (hybrid AI).
+2. **Protect**: personal data stays on the device; code decides what may reach the cloud, and every request is logged.
+3. **Verify**: deterministic rules catch contradictions, unofficial fees and look-alike sites before you pay.
+
 ## What Fieldguide does
 
 | # | Feature | Where it runs |
@@ -36,6 +42,15 @@ Generic AI assistants make this worse in one way: to help, they want you to past
 | 7 | **Family review**: share a masked copy with one trusted person (Google sign-in); they comment, protected fields stay hidden, only you submit | Firestore + Auth, masked snapshot |
 | + | **Voice**: speech-to-text (on-device recognition when Chrome supports it, otherwise asks first) → hybrid text request → read-aloud | Hybrid |
 | + | **What left this device**: a live log of every AI request: on-device / cloud (with the exact masked payload) / local rules / blocked | Local |
+
+## Proof, not claims
+
+- `npm test`: 10 unit tests (firewall detectors, contradiction rules).
+- `npm run eval`: builds every prompt Fieldguide would send for 500 synthetic applicants (4,500 prompts) and checks them against the raw answers. Result: **0 raw answers leaked**; 100% of identifiers typed into a question removed. See [`docs/EVAL.md`](docs/EVAL.md).
+- In the panel, **Protect** tab: every AI request shows the mode Fieldguide asked Firebase AI Logic for (`PREFER_ON_DEVICE` / `ONLY_ON_DEVICE` / `ONLY_IN_CLOUD`), the `inferenceSource` it got back, why, the latency, and the exact masked payload for cloud calls.
+- **Four hybrid states you can switch live** (Protect tab): on-device → *Simulate: no on-device model* (masked cloud) → *Strict privacy* (cloud refused, on-device or rules) → offline/no model (rules only).
+
+Where the hybrid SDK is called at runtime: `src/engine/ai.js` (`getGenerativeModel(fb.ai, { mode, inCloudParams, onDeviceParams })`, `response.inferenceSource`), initialised with App Check in `src/engine/firebase.js`.
 
 ## How the hybrid inference works
 

@@ -91,3 +91,8 @@ main{flex:1;overflow:auto;padding:16px}
 .fab[hidden]{display:none}
 .fab{position:fixed;right:18px;bottom:18px;z-index:2147483000;border:0;background:#0c0c0c;color:#fbfbf9;font:700 14px 'Inter Tight',system-ui,sans-serif;border-radius:999px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.issue .kind{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rev);margin-bottom:2px}
+.issue.block .kind{color:var(--blk)}
+.why{display:block;margin-top:4px;color:#7a786f!important;font-size:11px}
+code{font:11px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 4px;border-radius:4px}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ok);outline-offset:2px}

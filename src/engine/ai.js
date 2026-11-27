@@ -13,7 +13,8 @@ import { assertClean } from './pii.js';
 import { record, ROUTE } from './ledger.js';
 
 export const ON_DEVICE_LANGS = ['en', 'es', 'ja', 'de', 'fr'];
-export const settings = { neverCloud: false, lang: 'en' };
+// neverCloud = Strict privacy mode. simulateNoNano = demo switch that behaves as if Gemini Nano were missing.
+export const settings = { neverCloud: false, simulateNoNano: false, lang: 'en' };
 
 export const LANGS = {
   en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', ja: '日本語',
@@ -31,7 +32,8 @@ export async function onDeviceStatus() {
 
 function decide(task, lang) {
   if (task.privacy === 'local') return { mode: 'only_on_device', reason: 'Private task: on-device only' };
-  if (settings.neverCloud) return { mode: 'only_on_device', reason: 'You turned off cloud' };
+  if (settings.neverCloud) return { mode: 'only_on_device', reason: 'Strict privacy mode: cloud refused' };
+  if (settings.simulateNoNano) return { mode: 'only_in_cloud', reason: 'Simulated: no on-device model, so masked text goes to cloud' };
   if (ON_DEVICE_LANGS.includes(lang)) return { mode: 'prefer_on_device', reason: `${LANGS[lang] || lang} runs on-device` };
   return { mode: 'only_in_cloud', reason: `${LANGS[lang] || lang} isn't supported on-device yet, masked text goes to cloud` };
 }
@@ -59,11 +61,16 @@ export async function run(task) {
   const t0 = performance.now();
   const check = assertClean({ system: task.system, prompt: task.prompt }, task.rawValues || []);
   if (!check.clean) {
-    record({ task: task.name, route: ROUTE.BLOCKED, reason: `Firewall found ${check.found.length} sensitive value(s); request not sent`, sensitiveDetected: check.found.length });
+    record({ task: task.name, route: ROUTE.BLOCKED, asked: 'NONE', reason: `Firewall found ${check.found.length} sensitive value(s); request not sent`, sensitiveDetected: check.found.length });
     return { ...(await task.fallback()), route: ROUTE.BLOCKED };
   }
   const fb = await firebase();
   const { mode, reason } = decide(task, lang);
+  const asked = mode.toUpperCase();
+  if (settings.simulateNoNano && mode === 'only_on_device') {
+    record({ task: task.name, route: ROUTE.LOCAL_RULES, asked, reason: 'Simulated: no on-device model and cloud not allowed, so local rules', sensitiveDetected: task.sensitiveDetected });
+    return { ...(await task.fallback()), route: ROUTE.LOCAL_RULES };
+  }
   if (!fb.ready) {
     record({ task: task.name, route: ROUTE.LOCAL_RULES, reason: 'Firebase not configured: local rules only', sensitiveDetected: task.sensitiveDetected });
     return { ...(await task.fallback()), route: ROUTE.LOCAL_RULES };
@@ -89,7 +96,7 @@ export async function run(task) {
     const src = res.response.inferenceSource === 'in_cloud' ? ROUTE.IN_CLOUD : ROUTE.ON_DEVICE;
     const why = mode === 'prefer_on_device' && src === ROUTE.IN_CLOUD ? 'On-device model not available here: fell back to cloud with masked text' : reason;
     record({
-      task: task.name, route: src, reason: why, ms: Math.round(performance.now() - t0),
+      task: task.name, route: src, reason: why, asked, source: res.response.inferenceSource || 'n/a', ms: Math.round(performance.now() - t0),
       sensitiveDetected: task.sensitiveDetected || 0, sensitiveSent: 0,
       bytesSent: src === ROUTE.IN_CLOUD ? check.bytes : 0,
       payload: src === ROUTE.IN_CLOUD ? task.prompt : undefined,
@@ -98,7 +105,7 @@ export async function run(task) {
     if (!data) throw new Error('unparseable model output');
     return { ...data, route: src };
   } catch (err) {
-    record({ task: task.name, route: ROUTE.LOCAL_RULES, reason: mode === 'only_on_device' ? 'On-device model unavailable: used local rules (cloud not allowed for this task)' : `Model error (${String(err.message || err).slice(0, 60)}): used local rules`, sensitiveDetected: task.sensitiveDetected });
+    record({ task: task.name, route: ROUTE.LOCAL_RULES, asked, reason: mode === 'only_on_device' ? 'On-device model unavailable: used local rules (cloud not allowed for this task)' : `Model error (${String(err.message || err).slice(0, 60)}): used local rules`, sensitiveDetected: task.sensitiveDetected });
     return { ...(await task.fallback()), route: ROUTE.LOCAL_RULES };
   }
 }

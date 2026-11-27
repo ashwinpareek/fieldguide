@@ -29,7 +29,7 @@
 
 <header class="bar">
   <a class="logo" href="/" aria-label="Fieldguide home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M0 0h32v20L20 32H0z"/><path d="M8 7h14v4h-9v3h7v4h-7v7H8z" fill="var(--paper)"/></svg>Fieldguide</a>
-  <nav><a href="#lens">Explain</a><a href="#route">Hybrid</a><a href="#privacy">Privacy</a><a href="#checks">Checks</a><a class="go" href="/demo/">Try the demo</a></nav>
+  <nav><a href="#lens">Understand</a><a href="#privacy">Protect</a><a href="#checks">Verify</a><a href="#route">Hybrid</a><a class="go" href="/demo/">Try the demo</a></nav>
 </header>
 
 <!-- 1 · HERO: flutter-to-stack + highlighter + guide-note sticker + cursor tilt -->
@@ -39,7 +39,7 @@
     <h1>Every question,<br><mark class="hl y">explained.</mark><br>Nothing of yours,<br><mark class="hl g">sent.</mark></h1>
     <p class="lede">Fieldguide sits beside high-stakes forms. It explains each question in plain words and your language, keeps your passport and ID numbers on your device, and stops mistakes before you sign.</p>
     <div class="cta"><a class="btn" href="/demo/">Try it on a fictional visa form</a><a class="btn ghost" href="#route">How the hybrid AI works</a></div>
-    <p class="chips"><span><i class="d g"></i>Gemini Nano on-device</span><span><i class="d b"></i>Cloud only when masked</span><span><i class="d r"></i>Rules decide, AI explains</span></p>
+    <p class="pillars"><a href="#lens"><b>Understand</b><span>plain words, your language</span></a><a href="#privacy"><b>Protect</b><span>private data stays on device</span></a><a href="#checks"><b>Verify</b><span>rules catch mistakes before you pay</span></a></p>
   </div>
   <div class="desk" aria-hidden="true">
     <div class="stack"></div>
@@ -51,7 +51,7 @@
 <!-- 2 · PLAIN-LANGUAGE LENS -->
 <section class="lens" id="lens">
   <div class="pin">
-    <p class="eyebrow">(Explain my declaration)</p>
+    <p class="eyebrow">(1 · Understand — explain my declaration)</p>
     <p class="decl">
       <span class="ph" data-plain="You promise every answer is true and complete." data-es="Prometes que todas tus respuestas son verdaderas y completas." data-ar="تتعهد بأن كل إجاباتك صحيحة وكاملة.">I declare that to the best of my knowledge all particulars supplied by me are correct and complete.</span>
       <span class="ph" data-plain="If anything is false, the visa can be refused, cancelled later, or lead to prosecution." data-es="Si algo es falso, el visado puede ser rechazado, anulado después o acabar en un proceso judicial." data-ar="إذا كان أي شيء غير صحيح فقد تُرفض التأشيرة أو تُلغى لاحقًا أو تتعرض للملاحقة القضائية.">I am aware that any false statements will lead to my application being rejected or to the annulment of a visa already granted and may also render me liable to prosecution.</span>
@@ -109,6 +109,7 @@
       <div class="sign">PRIVATE · NOT SENT</div>
       <i class="gap"></i>
     </div>
+    <p class="eyebrow kh-eye">(2 · Protect)</p>
     <div class="kh-cap"><h2 class="stk dark" data-tape="2">Your passport number</h2></div>
   </div>
 </section>
@@ -116,7 +117,7 @@
 <!-- 5 · CHECKS: ink-dissolve rubber stamps -->
 <section class="checks" id="checks">
   <div class="pin">
-    <p class="eyebrow">(Contradiction radar · submission check)</p>
+    <p class="eyebrow">(3 · Verify — contradiction radar · submission check)</p>
     <h2 class="sec-h">Rules decide.<br><em>Before you pay.</em></h2>
     <ul class="why-list"><li><b>Answers that disagree</b> are caught as you type, across the whole form.</li><li><b>Fees</b> are compared with the official schedule, so a pre-ticked “priority” extra stands out.</li><li><b>The site itself</b> is checked against the official portal list before you hand over money.</li></ul>
     <div class="formcard">
@@ -143,6 +144,7 @@
   <p class="eyebrow">(Try it)</p>
   <h2 class="sec-h">Fill a fictional visa form<br><em>and watch it catch you.</em></h2>
   <div class="cta big"><a class="btn" href="/demo/">Open the demo portal →</a><a class="btn ghost" href="/fieldguide-extension.zip">Download the Chrome extension</a><a class="btn ghost" href="https://github.com/ashwinpareek/fieldguide">Source on GitHub</a></div>
+  <div class="proof"><span><b>4,500</b>masked prompts tested</span><span><b>0</b>raw answers leaked</span><span><b>100%</b>IDs typed in questions removed</span><span><b>4</b>hybrid states you can switch live</span><a href="https://github.com/ashwinpareek/fieldguide/blob/main/docs/EVAL.md">How we measured →</a></div>
   <p class="fine">Best in desktop Chrome with Gemini Nano. Without it, Fieldguide falls back to cloud Gemini with masked text, or to local rules. Fieldguide explains a form's own text; it is not legal, tax or immigration advice. The demo country is fictional.</p>
 </section>
 
