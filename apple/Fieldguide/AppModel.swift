@@ -98,7 +98,7 @@ final class AppModel {
             var route = AIRouter.Route.rules
             if let prompt = Engine.shared.plainPrompt(f, lang: lang) {
                 let r = await router.run(task: "Plain words: “\(f.label.prefix(36))”", prompt: prompt, rawValues: rawValues, lang: lang)
-                if let t = r.text?.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"“”"))), !t.isEmpty { text = t }
+                if let t = r.text.map(Self.firstSentence), !t.isEmpty { text = t }
                 route = r.text == nil ? .rules : r.route
             }
             plainBusy.remove(f.key)
@@ -139,6 +139,15 @@ final class AppModel {
     }
 
     func toggleDeclaration() { form?.declarationTicked = !(form?.declarationTicked ?? false); audit = nil }
+
+    /// Plain mode shows one line per question: keep the first non-empty line, first sentence.
+    static func firstSentence(_ raw: String) -> String {
+        let junk = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"“”*`"))
+        let line = raw.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: junk) }.first { !$0.isEmpty } ?? ""
+        let enders: Set<Character> = [".", "!", "?", "。", "।", "؟"]
+        if let i = line.firstIndex(where: { enders.contains($0) }) { return String(line[...i]) }
+        return line
+    }
 
     /// Models sometimes wrap JSON in prose or code fences: take the first {...} block.
     static func json<T: Decodable>(_ text: String, as type: T.Type) -> T? {

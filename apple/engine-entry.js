@@ -32,7 +32,12 @@ globalThis.FG = {
   plainRequest: (fieldJSON, lang) => {
     const field = JSON.parse(fieldJSON);
     const ctx = maskedFieldContext(field);
-    return J({ prompt: `${SYSTEM}\nRewrite this form question so a 12 year old${lang && lang !== 'English' ? ` who reads ${lang}` : ''} understands it. Keep the meaning exact. One short sentence${lang && lang !== 'English' ? ` in ${lang}` : ''}. No quotes, no preamble.\nQUESTION: ${J({ label: ctx.label, help: ctx.help })}` });
+    const L = lang && lang !== 'English' ? lang : 'English';
+    return J({ prompt: `Rewrite one question from an official form in plain ${L} that a 12 year old understands.
+Rules: exactly ONE short sentence, at most 14 words. Keep the exact meaning. Start with a verb when you can ("Write…", "Tick…").
+No explanation, no advice, no quotes, no preamble. Never invent requirements.
+QUESTION: ${J({ label: ctx.label, help: ctx.help })}
+${L.toUpperCase()} SENTENCE:` });
   },
   assertClean: (payload, rawJSON) => J(assertClean(payload, JSON.parse(rawJSON || '[]'))),
   contradictions: (answersJSON) => J(contradictions(JSON.parse(answersJSON), guide)),

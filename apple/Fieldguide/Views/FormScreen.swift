@@ -195,8 +195,13 @@ struct FieldRow: View {
 
 struct RouteDot: View {
     let route: AIRouter.Route
+    #if os(macOS)
+    static let deviceIcon = "laptopcomputer"
+    #else
+    static let deviceIcon = "iphone"
+    #endif
     var body: some View {
-        Image(systemName: route == .onDevice ? "iphone" : route == .cloud ? "cloud" : "book.closed")
+        Image(systemName: route == .onDevice ? Self.deviceIcon : route == .cloud ? "cloud" : "book.closed")
             .font(.system(size: 10, weight: .semibold))
             .foregroundStyle(route == .onDevice ? Theme.green : route == .cloud ? Theme.blue : Theme.ink.opacity(0.5))
             .help(route.rawValue)
