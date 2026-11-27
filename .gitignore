@@ -10,3 +10,4 @@ dist-ext/
 apple/Fieldguide/GoogleService-Info.plist
 apple/*.xcodeproj/xcuserdata/
 apple/*.xcodeproj/project.xcworkspace/xcuserdata/
+.extshot.mjs
