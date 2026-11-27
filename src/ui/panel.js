@@ -185,7 +185,9 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
         t.disabled = true; t.textContent = 'Sharing…';
         try {
           const snap = reviewSnapshot({ fields: S.snap.fields, contradictions: S.issues, declaration: S.declaration?.summary ? { summary: S.declaration.summary, promises: S.declaration.promises } : null, site: S.guide });
-          S.reviewId = await shareForReview(snap, email, raw());
+          // The reviewer is meant to see ordinary answers; the firewall checks that no PROTECTED value is in the copy.
+          const protectedValues = S.snap.fields.filter((x) => isSensitiveLabel(x.label) && x.value && String(x.value).length >= 4).map((x) => x.value);
+          S.reviewId = await shareForReview(snap, email, protectedValues);
           watchComments(S.reviewId, (c) => { S.comments = c; render(); });
         } catch (err) { alert(err.message); }
         render(); break;
