@@ -10,7 +10,7 @@ Fieldguide reads high-stakes forms with you: every question in plain words and y
 
 ## Inspiration
 
-Picture Adaeze, 68, applying for a visa to see her grandson. *(Illustrative persona, built into our sample form.)* The form says "Means of subsistence available for the stay", "Current occupational status", "Have you ever been refused…?". She writes her pension in the salary box. She swaps two dates. She leaves the refusal details empty. A third-party site has pre-ticked a USD 149 "priority handling" add-on.
+Picture Emeka, 68, applying for a visa to see his grandson. *(Illustrative persona, the same one as in our demo video.)* The form says "Means of subsistence available for the stay", "Current occupational status", "Have you ever been refused…?". He writes his pension in the salary box. He swaps two dates. He leaves the refusal details empty. A third-party site has pre-ticked a USD 149 "priority handling" add-on.
 
 None of these are lies. All of them can delay or sink an application. In 2025 the Schengen states received about **12.2 million** visa applications and refused **1.73 million** (14.6%) ([AXA Schengen, EU Commission data](https://www.axa-schengen.com/en/visa/schengen-area/easiest-country-to-obtain-a-schengen-visa-from)). In the US alone, **more than 26 million people** have limited English proficiency ([Migration Policy Institute](https://www.migrationpolicy.org/sites/default/files/publications/USCCR-Hofstetter-Testimony-March2025-FINAL.pdf)), and the forms that decide their visas, benefits, taxes and medical care are written in legal English.
 
