@@ -68,4 +68,5 @@ const step = (k) => document.querySelector(`.tour [data-step="${k}"]`)?.classLis
 $('#sample').addEventListener('click', () => step('sample'));
 form.addEventListener('focusin', () => step('focus'));
 document.addEventListener('fieldguide:lang', () => step('lang'));
+document.addEventListener('fieldguide:plain', () => step('plain'));
 form.addEventListener('submit', () => step('submit'), true);

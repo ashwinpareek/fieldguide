@@ -47,3 +47,33 @@ export async function answerQuestion(question, field, guide, { lang, rawValues }
     fallback: () => ({ answer: note.note ? `${note.note}${note.mistake ? ' Watch out: ' + note.mistake : ''}` : 'I can only answer from this form\'s own instructions. Please check the official guidance for this question.' }),
   });
 }
+
+// Plain mode: rewrite the printed question only. Values never go in (maskedFieldContext drops them
+// for protected fields and reduces the rest to shapes; the label and help text are scrubbed).
+// Shared with the Apple app, so every platform sends the same prompt.
+export function plainPrompt(field, langName = 'English') {
+  const ctx = maskedFieldContext(field);
+  return `Rewrite one question from an official form in plain ${langName} that a 12 year old understands.
+Rules: exactly ONE short sentence, at most 14 words. Keep the exact meaning. Start with a verb when you can ("Write…", "Tick…").
+No explanation, no advice, no quotes, no preamble. Never invent requirements.
+QUESTION: ${JSON.stringify({ label: ctx.label, help: ctx.help })}`;
+}
+
+export const firstSentence = (raw = '') => {
+  const line = String(raw).split(/\n+/).map((l) => l.replace(/^[\s"“”*`]+|[\s"“”*`]+$/g, '')).find(Boolean) || '';
+  const m = line.match(/^.*?[.!?。।؟](?=\s|$)/u);
+  return m ? m[0] : line;
+};
+
+export async function plainLabel(field, guide, { lang, langName, rawValues } = {}) {
+  const note = guide?.fields?.[field.key]?.note;
+  const r = await run({
+    name: `Plain words: “${maskedFieldContext(field).label.slice(0, 36)}”`,
+    lang, rawValues,
+    system: 'You rewrite official form questions in plain words. One sentence. Never ask for or repeat personal data.',
+    prompt: plainPrompt(field, langName),
+    schema: { plain: 'string' },
+    fallback: () => ({ plain: note || field.help || field.label }),
+  });
+  return { text: firstSentence(r.plain) || note || field.label, route: r.route };
+}

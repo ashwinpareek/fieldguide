@@ -58,6 +58,32 @@ export function pageAdapter(doc = document) {
       form.querySelectorAll('[data-fg-mark]').forEach((el) => el.removeAttribute('data-fg-mark'));
       for (const [key, sev] of Object.entries(map)) els(key).forEach((el) => (el.closest('.field, fieldset') || el).setAttribute('data-fg-mark', sev));
     },
+    // Plain mode: write a plain-words version under each printed question; strike the original.
+    // map: { key: { text, route } } adds/updates, null clears everything.
+    async plain(map) {
+      if (!form) return;
+      if (map === null) {
+        form.querySelectorAll('[data-fg-plain]').forEach((n) => n.remove());
+        form.querySelectorAll('[data-fg-struck]').forEach((n) => n.removeAttribute('data-fg-struck'));
+        return;
+      }
+      for (const [key, v] of Object.entries(map)) {
+        const el = els(key)[0]; if (!el) continue;
+        const box = el.closest('.field, fieldset') || el.parentElement;
+        const label = (el.id && doc.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || box?.querySelector('legend, label') || el.closest('label');
+        if (!label) continue;
+        let note = box.querySelector(`[data-fg-plain="${CSS.escape(key)}"]`);
+        if (!v) { note?.remove(); label.removeAttribute('data-fg-struck'); continue; }
+        if (!note) {
+          note = doc.createElement('span'); note.setAttribute('data-fg-plain', key);
+          label.insertAdjacentElement(label.tagName === 'LEGEND' ? 'afterend' : 'afterend', note);
+        }
+        note.dataset.route = v.route || '';
+        note.textContent = v.text;
+        note.title = v.route === 'on_device' ? 'Rewritten on this device' : v.route === 'in_cloud' ? 'Rewritten in the cloud from the masked question' : 'From the built-in guide';
+        label.setAttribute('data-fg-struck', '');
+      }
+    },
     async fill(key, value) {
       const [el] = els(key); if (!el) return;
       const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -76,4 +102,13 @@ export function pageAdapter(doc = document) {
 export const PAGE_MARK_CSS = `
 [data-fg-mark="block"]{outline:2px solid #d7261e !important;outline-offset:4px;border-radius:6px}
 [data-fg-mark="review"]{outline:2px dashed #c98a00 !important;outline-offset:4px;border-radius:6px}
-[data-fg-mark="focus"]{outline:2px solid #1d6b4f !important;outline-offset:4px;border-radius:6px}`;
+[data-fg-mark="focus"]{outline:2px solid #1d6b4f !important;outline-offset:4px;border-radius:6px}
+[data-fg-struck]{width:fit-content;max-width:100%;opacity:.55;background:linear-gradient(#c2412d,#c2412d) no-repeat 0 55%/100% 1.5px;animation:fg-strike .45s ease-out both}
+legend[data-fg-struck]{display:inline-block}
+@keyframes fg-strike{from{background-size:0 1.5px}to{background-size:100% 1.5px}}
+[data-fg-plain]{display:block;margin:4px 0 6px;font:500 1.02em/1.35 Fraunces,Georgia,"Times New Roman",serif;color:#1e6b55;animation:fg-write .5s .15s ease-out both}
+[data-fg-plain]::after{content:" ●";font-size:.6em;vertical-align:middle;color:#1e6b55}
+[data-fg-plain][data-route="in_cloud"]::after{content:" ☁";color:#3d63dd;font-size:.75em}
+[data-fg-plain][data-route="local_rules"]::after,[data-fg-plain][data-route="blocked"]::after{content:" ◆";color:#16202b99}
+@keyframes fg-write{from{opacity:0;transform:translateY(-4px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){[data-fg-struck],[data-fg-plain]{animation:none}}`;

@@ -431,6 +431,16 @@ Plain words, short sentences, reading level of a 12 year old. Never ask for or r
 			prompt: `FORM TEXT: ${JSON.stringify(ctx)}\nGUIDE NOTE: ${JSON.stringify(note)}\nReturn {"plain": one or two sentences explaining the question, "why": why it matters, "mistake": one common mistake, "check": what to look at before answering}.`
 		};
 	}
+	function plainPrompt(field, langName = "English") {
+		const ctx = maskedFieldContext(field);
+		return `Rewrite one question from an official form in plain ${langName} that a 12 year old understands.
+Rules: exactly ONE short sentence, at most 14 words. Keep the exact meaning. Start with a verb when you can ("Write…", "Tick…").
+No explanation, no advice, no quotes, no preamble. Never invent requirements.
+QUESTION: ${JSON.stringify({
+			label: ctx.label,
+			help: ctx.help
+		})}`;
+	}
 	// apple/engine-entry.js
 	if (typeof globalThis.TextEncoder === "undefined") globalThis.TextEncoder = class {
 		encode(s) {
@@ -455,18 +465,7 @@ Plain words, short sentences, reading level of a 12 year old. Never ask for or r
 				prompt: `${SYSTEM}${lang && lang !== "English" ? `\nWrite every value in ${lang}.` : ""}\n\n${prompt}\nReply with JSON only.`
 			});
 		},
-		plainRequest: (fieldJSON, lang) => {
-			const ctx = maskedFieldContext(JSON.parse(fieldJSON));
-			const L = lang && lang !== "English" ? lang : "English";
-			return J({ prompt: `Rewrite one question from an official form in plain ${L} that a 12 year old understands.
-Rules: exactly ONE short sentence, at most 14 words. Keep the exact meaning. Start with a verb when you can ("Write…", "Tick…").
-No explanation, no advice, no quotes, no preamble. Never invent requirements.
-QUESTION: ${J({
-				label: ctx.label,
-				help: ctx.help
-			})}
-${L.toUpperCase()} SENTENCE:` });
-		},
+		plainRequest: (fieldJSON, lang) => J({ prompt: `${plainPrompt(JSON.parse(fieldJSON), lang || "English")}\n${(lang || "English").toUpperCase()} SENTENCE:` }),
 		assertClean: (payload, rawJSON) => J(assertClean(payload, JSON.parse(rawJSON || "[]"))),
 		contradictions: (answersJSON) => J(contradictions(JSON.parse(answersJSON), guide)),
 		audit: (argsJSON) => {

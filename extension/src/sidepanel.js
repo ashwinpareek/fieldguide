@@ -14,7 +14,7 @@ function portAdapter(port) {
     kind: 'extension',
     on(ev, fn) { handlers[ev].add(fn); return () => handlers[ev].delete(fn); },
     snapshot: () => call('snapshot'), focus: (k) => call('focus', k), mark: (m) => call('mark', m),
-    fill: (k, v) => call('fill', k, v), resolveSubmit: (id, allow) => call('resolveSubmit', id, allow),
+    fill: (k, v) => call('fill', k, v), plain: (m) => call('plain', m), resolveSubmit: (id, allow) => call('resolveSubmit', id, allow),
   };
 }
 

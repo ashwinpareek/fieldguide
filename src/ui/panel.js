@@ -1,7 +1,7 @@
 // Fieldguide panel. Works with any adapter (in-page or extension bridge).
 import css from './panel.css?inline';
 import { loadGuides, guideFor, DEFAULT_GUIDES } from '../engine/guides.js';
-import { explainField, answerQuestion } from '../engine/explain.js';
+import { explainField, answerQuestion, plainLabel } from '../engine/explain.js';
 import { contradictions, audit } from '../engine/checks.js';
 import { explainDeclaration } from '../engine/declaration.js';
 import * as vault from '../engine/vault.js';
@@ -32,7 +32,7 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     tab: 'guide', snap: await within(adapter.snapshot(), 3000, { fields: [], fees: [], declaration: '', host: location.hostname, portal: null, title: document.title }),
     guides: DEFAULT_GUIDES, guide: null,
     current: null, explain: {}, issues: [], facts: {}, map: {}, vaultConflicts: [],
-    nano: 'unknown', declaration: null, reviewId: null, comments: [], asking: false, answer: null, big: false,
+    nano: 'unknown', plainOn: false, plainDone: 0, plainTotal: 0, plainBusy: false, declaration: null, reviewId: null, comments: [], asking: false, answer: null, big: false,
   };
   S.guide = guideFor(S.guides, S.snap);
 
@@ -56,6 +56,32 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     S.explain[k] = await explainField(f, S.guide, { lang: settings.lang, rawValues: raw() });
     render();
   }
+
+  // ---------- Plain mode: rewrite every question on the page, in place ----------
+  let plainRun = 0;
+  const langName = (code) => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) || 'English'; } catch { return 'English'; } };
+  const plainFields = () => S.snap.fields.filter((f) => f.label && f.type !== 'hidden' && f.type !== 'checkbox');
+  async function runPlain() {
+    const run = ++plainRun;
+    const list = plainFields();
+    S.plainBusy = true; S.plainDone = 0; S.plainTotal = list.length; render();
+    for (const f of list) {
+      if (run !== plainRun || !S.plainOn) return;
+      const r = await plainLabel(f, S.guide, { lang: settings.lang, langName: langName(settings.lang), rawValues: raw() });
+      if (run !== plainRun || !S.plainOn) return;
+      await adapter.plain?.({ [f.key]: r });
+      S.plainDone++; render();
+    }
+    S.plainBusy = false; render();
+  }
+  function togglePlain() {
+    S.plainOn = !S.plainOn;
+    if (S.plainOn) { document.dispatchEvent(new CustomEvent('fieldguide:plain')); runPlain(); }
+    else { plainRun++; S.plainBusy = false; adapter.plain?.(null); render(); }
+  }
+  const plainCard = () => `<div class="plaincard ${S.plainOn ? 'on' : ''}"><button class="switch" data-act="plain" role="switch" aria-checked="${S.plainOn}" aria-label="Plain words"><i></i></button>
+    <div><b>Plain words</b><small>${S.plainOn ? (S.plainBusy ? `Rewriting ${S.plainDone} of ${S.plainTotal} questions in ${esc(LANGS[settings.lang])}…` : `Every question rewritten in ${esc(LANGS[settings.lang])}, right on the form. Your answers never leave this device.`) : `Rewrite every question on this form so anyone can understand it, in ${esc(LANGS[settings.lang])}.`}</small></div>
+    ${S.plainBusy ? '<span class="spin"></span>' : ''}</div>`;
 
   // ---------- render ----------
   function header() {
@@ -83,7 +109,7 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
 
   function guideTab() {
     const f = field(S.current);
-    if (!f) return `<div class="empty"><span class="big">☝︎</span>Click any question on the form.<br>Fieldguide explains it in plain words, in your language.</div>${issuesTeaser()}`;
+    if (!f) return `${plainCard()}<div class="empty"><span class="big">☝︎</span>Click any question on the form.<br>Fieldguide explains it in plain words, in your language.</div>${issuesTeaser()}`;
     const idx = S.snap.fields.indexOf(f) + 1;
     const ex = S.explain[`${f.key}|${settings.lang}`];
     const prot = isSensitiveLabel(f.label);
@@ -93,7 +119,7 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
          <div class="row" style="margin-top:12px">${route(ex.route)}<button class="btn ghost small" data-act="speak">🔊 Read aloud</button></div>`;
     const fieldIssues = S.issues.filter((i) => i.fields.includes(f.key));
     const sugg = S.map[f.key] && S.facts[S.map[f.key]] && !f.value ? `<div class="card"><p class="lbl">(From your vault)</p><div class="row"><span>${esc(vault.FACTS[S.map[f.key]].label)}: <b>${esc(maskForDisplay(S.facts[S.map[f.key]].value))}</b></span><button class="btn small" data-act="fill" data-key="${esc(f.key)}">Fill in</button></div><p class="note">Filled from this device only. Nothing is sent.</p></div>` : '';
-    return `<p class="lbl" aria-live="polite">(Question ${idx} of ${S.snap.fields.length}${f.section ? ' · ' + esc(f.section) : ''})</p>
+    return `${plainCard()}<p class="lbl" aria-live="polite">(Question ${idx} of ${S.snap.fields.length}${f.section ? ' · ' + esc(f.section) : ''})</p>
       <div class="card" aria-live="polite"><h3>${esc(f.label)}${f.required ? ' <span title="required">*</span>' : ''}</h3>${prot ? '<p class="lock">🔒 Protected field: your answer never leaves this device.</p>' : ''}${body}
         <div class="ask"><input type="text" placeholder="Ask about this question…" data-act="askinput" aria-label="Ask a question">${voiceSupported() ? '<button class="iconbtn" data-act="mic" title="Ask by voice">🎤</button>' : ''}<button class="btn small" data-act="ask">Ask</button></div>
         ${S.asking ? '<div class="answer"><span class="spin"></span> Thinking…</div>' : S.answer ? `<div class="answer">${esc(S.answer.answer)}<div class="row" style="margin-top:8px">${route(S.answer.route)}<button class="btn ghost small" data-act="speakans">🔊</button></div></div>` : ''}
@@ -161,6 +187,7 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
     switch (t.dataset.act) {
       case 'hide': $.classList.add('hidden'); fab.hidden = false; document.body.classList.remove('fg-panel-open'); break;
       case 'big': S.big = !S.big; render(); break;
+      case 'plain': togglePlain(); break;
       case 'speak': { const ex = S.explain[`${f.key}|${settings.lang}`]; speak(`${ex.plain} ${ex.why} ${ex.mistake}`, settings.lang); break; }
       case 'speakans': speak(S.answer.answer, settings.lang); break;
       case 'speakdecl': speak([S.declaration.summary, ...S.declaration.promises].join('. '), settings.lang); break;
@@ -197,9 +224,9 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
   });
   $.addEventListener('change', (e) => {
     const a = e.target.dataset.act;
-    if (a === 'lang') { settings.lang = e.target.value; S.answer = null; render(); explainCurrent(); document.dispatchEvent(new CustomEvent('fieldguide:lang', { detail: settings.lang })); }
-    if (a === 'nocloud') { settings.neverCloud = e.target.checked; S.explain = {}; render(); explainCurrent(); }
-    if (a === 'simnano') { settings.simulateNoNano = e.target.checked; S.explain = {}; render(); explainCurrent(); }
+    if (a === 'lang') { settings.lang = e.target.value; S.answer = null; render(); explainCurrent(); if (S.plainOn) runPlain(); document.dispatchEvent(new CustomEvent('fieldguide:lang', { detail: settings.lang })); }
+    if (a === 'nocloud') { settings.neverCloud = e.target.checked; S.explain = {}; render(); explainCurrent(); if (S.plainOn) runPlain(); }
+    if (a === 'simnano') { settings.simulateNoNano = e.target.checked; S.explain = {}; render(); explainCurrent(); if (S.plainOn) runPlain(); }
   });
   $.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.dataset.act === 'askinput') ask(e.target.value);
@@ -217,7 +244,7 @@ export async function mountPanel(adapter, { host = document.body, docked = true,
 
   adapter.on('focus', (k) => { if (k === S.current) return; S.current = k; S.answer = null; stopSpeaking(); if (S.tab !== 'guide') S.tab = 'guide'; render(); explainCurrent(); });
   adapter.on('change', (snap) => { S.snap = snap; recheck(); render(); });
-  adapter.on('form', async (snap) => { S.snap = snap; S.guide = guideFor(S.guides, snap); S.map = await vault.mapFields(snap.fields); recheck(); render(); });
+  adapter.on('form', async (snap) => { S.snap = snap; if (S.plainOn) runPlain(); S.guide = guideFor(S.guides, snap); S.map = await vault.mapFields(snap.fields); recheck(); render(); });
   adapter.on('submit', ({ id, snapshot }) => { S.snap = snapshot; recheck(); showAudit(id); });
   ledger.subscribe(() => { if (S.tab === 'privacy' || true) render(); });
 

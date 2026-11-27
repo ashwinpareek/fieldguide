@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const p = await b.newPage(); await p.setViewport({ width: 1440, height: 900 });
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('http://localhost:4173/demo/', { waitUntil: 'networkidle0' });
+await p.click('#sample'); await new Promise(r=>setTimeout(r,600));
+await p.evaluate(()=>document.querySelector('fieldguide-panel').shadowRoot.querySelector('[data-act=plain]').click());
+await new Promise(r=>setTimeout(r,12000));
+await p.evaluate(()=>document.querySelector('#surname').scrollIntoView({block:'start'})); await new Promise(r=>setTimeout(r,500));
+await p.screenshot({ path: '/tmp/plain1.png' });
+console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-fg-plain]')].slice(0,5).map(n=>n.dataset.route+': '+n.textContent)));
+console.log('errors:', errs); await b.close();
