@@ -45,12 +45,27 @@ export async function watchComments(reviewId, onChange) {
 }
 
 // Reviewer side
-export async function reviewerSignIn() {
+// Load Auth BEFORE the click so signInWithPopup runs inside the user's click (browsers block popups otherwise).
+// If a popup is still blocked, fall back to a full-page redirect.
+export async function reviewerAuth() {
   const a = await auth(); if (!a) throw new Error('Firebase not configured');
-  const { GoogleAuthProvider, signInWithPopup } = a.authMod;
-  if (!a.auth.currentUser || a.auth.currentUser.isAnonymous) await signInWithPopup(a.auth, new GoogleAuthProvider());
-  return a.auth.currentUser;
+  const { GoogleAuthProvider, getRedirectResult } = a.authMod;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' }); // always lets the reviewer choose which Google account
+  try { await getRedirectResult(a.auth); } catch {}
+  await a.auth.authStateReady?.();
+  return { a, provider };
 }
+
+export function reviewerSignIn({ a, provider }) {
+  const { signInWithPopup, signInWithRedirect } = a.authMod;
+  return signInWithPopup(a.auth, provider).then((r) => r.user).catch((e) => {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return signInWithRedirect(a.auth, provider);
+    throw e;
+  });
+}
+
+export async function reviewerSignOut({ a }) { await a.authMod.signOut(a.auth); }
 
 export async function loadReview(id) {
   const f = await db();
